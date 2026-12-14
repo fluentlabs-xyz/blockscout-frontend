@@ -42,9 +42,13 @@ describe('rollupSchema', () => {
     ]);
   });
 
+  it('accepts a Fluent rollup with its parent chain', () => {
+    expect(getValidationErrors(rollupSchema, { NEXT_PUBLIC_ROLLUP_TYPE: 'fluent', ...PARENT_CHAIN })).toEqual([]);
+  });
+
   it('rejects an unsupported rollup type', () => {
     expect(getValidationErrors(rollupSchema, { NEXT_PUBLIC_ROLLUP_TYPE: 'duck', ...PARENT_CHAIN })).toEqual([
-      'NEXT_PUBLIC_ROLLUP_TYPE: Invalid type: Expected ("optimistic" | "arbitrum" | "shibarium" | "zkSync" | "scroll") but received "duck"',
+      'NEXT_PUBLIC_ROLLUP_TYPE: Invalid type: Expected ("optimistic" | "arbitrum" | "shibarium" | "zkSync" | "scroll" | "fluent") but received "duck"',
     ]);
   });
 

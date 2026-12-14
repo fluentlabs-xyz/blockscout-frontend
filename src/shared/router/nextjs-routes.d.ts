@@ -82,6 +82,7 @@ declare module "nextjs-routes" {
     | StaticRoute<"/pools">
     | DynamicRoute<"/pools/[hash]", { "hash": string }>
     | StaticRoute<"/public-tags/submit">
+    | StaticRoute<"/runtime-upgrades">
     | StaticRoute<"/search-results">
     | StaticRoute<"/sprite">
     | StaticRoute<"/stats">

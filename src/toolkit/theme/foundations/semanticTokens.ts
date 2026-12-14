@@ -7,6 +7,7 @@ import type { ColorModeValue } from 'src/config/types';
 
 import config from 'src/config';
 
+import { FLUENT_SEMANTIC_TOKENS } from './fluent';
 import { SEMANTIC_TOKENS_DEFAULT } from './semanticTokensDefault';
 
 const heroBannerButton = config.slices.home.heroBanner?.button;
@@ -35,6 +36,10 @@ const heroButtonOverrides = {
   },
 };
 
-const semanticTokens: ThemingConfig['semanticTokens'] = defaultsDeep(heroButtonOverrides, SEMANTIC_TOKENS_DEFAULT);
+const semanticTokens: ThemingConfig['semanticTokens'] = defaultsDeep(
+  heroButtonOverrides,
+  config.chain.isFluent ? FLUENT_SEMANTIC_TOKENS : {},
+  SEMANTIC_TOKENS_DEFAULT,
+);
 
 export default semanticTokens;

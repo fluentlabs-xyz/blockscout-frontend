@@ -241,6 +241,7 @@ const AddressEntity = (props: EntityProps) => {
       onMouseEnter={ highlightContext?.onMouseEnter }
       onMouseLeave={ highlightContext?.onMouseLeave }
       position="relative"
+      fontSize="14px"
       zIndex={ 0 }
       w="fit-content"
       maxW="100%"

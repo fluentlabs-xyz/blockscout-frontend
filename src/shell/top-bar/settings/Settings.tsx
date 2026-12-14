@@ -11,7 +11,6 @@ import { PopoverBody, PopoverContent, PopoverRoot, PopoverTrigger } from 'src/to
 import { Tooltip } from 'src/toolkit/chakra/tooltip';
 import { useDisclosure } from 'src/toolkit/hooks/useDisclosure';
 
-import SettingsColorTheme from './fields/color-theme/SettingsColorTheme';
 import SettingsIdentIcon from './fields/ident-icon/SettingsIdentIcon';
 import { useSettingsModalContext } from './modal/context';
 
@@ -38,7 +37,7 @@ const Settings = () => {
 
   return (
     <PopoverRoot
-      positioning={{ placement: 'bottom-end' }}
+      positioning={{ placement: 'bottom-start' }}
       open={ popover.open }
       onOpenChange={ handlePopoverOpenChange }
       // should be false to enable auto-switch to default color theme
@@ -71,7 +70,6 @@ const Settings = () => {
       <PopoverContent overflowY="hidden" w="auto" fontSize="sm">
         <PopoverBody>
           <VStack gap={ 3 } alignItems="stretch" separator={ <Separator my={ 3 }/> }>
-            <SettingsColorTheme onSelect={ popover.onClose }/>
             <SettingsIdentIcon/>
             <Link
               display="flex"

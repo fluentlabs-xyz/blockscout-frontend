@@ -22,7 +22,7 @@ const rollupFeature = config.features.rollup;
 type Props = { item: schemas['ScrollBridge']; isLoading?: boolean };
 
 const ScrollL2WithdrawalsTableItem = ({ item, isLoading }: Props) => {
-  if (!rollupFeature.isEnabled || rollupFeature.type !== 'scroll') {
+  if (!rollupFeature.isEnabled || (rollupFeature.type !== 'scroll' && rollupFeature.type !== 'fluent')) {
     return null;
   }
 

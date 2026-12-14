@@ -3,6 +3,15 @@
 import { isBrowser } from 'src/toolkit/utils/isBrowser';
 import * as regexp from 'src/toolkit/utils/regexp';
 
+import {
+  DEVNET_EXPLORER_API_HOST,
+  DEVNET_EXPLORER_API_URL,
+  MAINNET_EXPLORER_API_HOST,
+  MAINNET_EXPLORER_API_URL,
+  TESTNET_EXPLORER_API_HOST,
+  TESTNET_EXPLORER_API_URL,
+} from '../fluent';
+
 export const replaceQuotes = (value: string | undefined) => value?.replaceAll('\'', '"');
 
 type EnvRead = { readonly value: string | undefined; readonly isFromTestStorage: boolean };
@@ -51,6 +60,71 @@ export const parseEnvHtmlList = (value: string | undefined): Array<string> => {
   const parsed = parseEnvJson<unknown>(value) ?? parseEnvJson<unknown>(replaceQuotes(value));
 
   return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [ value ];
+};
+
+const getFluentApiConfig = () => {
+  const apiHost = getEnvValue('NEXT_PUBLIC_EXPLORER_API_HOST');
+  const apiUrl = getEnvValue('NEXT_PUBLIC_EXPLORER_API_URL');
+
+  if (apiHost || apiUrl) {
+    return {
+      host: apiHost || getUrlHost(apiUrl),
+      url: apiUrl || (apiHost ? `https://${ apiHost }` : undefined),
+    };
+  }
+
+  const env = getEnvValue('NEXT_PUBLIC_CHAIN');
+  if (!env) {
+    return {};
+  }
+
+  switch (env) {
+    case 'devnet':
+      return {
+        host: DEVNET_EXPLORER_API_HOST,
+        url: DEVNET_EXPLORER_API_URL,
+      };
+    case 'mainnet':
+      return {
+        host: MAINNET_EXPLORER_API_HOST,
+        url: MAINNET_EXPLORER_API_URL,
+      };
+    default:
+      return {
+        host: TESTNET_EXPLORER_API_HOST,
+        url: TESTNET_EXPLORER_API_URL,
+      };
+  }
+};
+
+function getUrlHost(url: string | undefined) {
+  if (!url) {
+    return;
+  }
+
+  try {
+    return new URL(url).host;
+  } catch (error) {
+    return;
+  }
+}
+
+export const getApiHost = () => {
+  const value = getEnvValue('NEXT_PUBLIC_API_HOST') || getFluentApiConfig().host;
+
+  return value;
+};
+
+export const getStatsApiHost = () => {
+  const value = getEnvValue('NEXT_PUBLIC_STATS_API_HOST') || getFluentApiConfig().url;
+
+  return value;
+};
+
+export const getVisualizeApiHost = () => {
+  const value = getFluentApiConfig().url;
+
+  return getEnvValue('NEXT_PUBLIC_VISUALIZE_API_HOST') || (value ? value + ':8081' : undefined);
 };
 
 export const getExternalAssetFilePath = (envName: string) => {

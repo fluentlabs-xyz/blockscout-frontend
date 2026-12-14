@@ -9,42 +9,18 @@ import SearchBar from 'src/slices/search/components/search-bar/SearchBarDesktop'
 import SearchBarMobile from 'src/slices/search/components/search-bar/SearchBarMobile';
 
 import UserProfileDesktop from 'src/features/account/components/user-profile/UserProfileDesktop';
-import AdBanner from 'src/features/ads/banner/components/AdBanner';
 import RewardsButton from 'src/features/rewards/components/RewardsButton';
 
 import config from 'src/config';
-import useIsMobile from 'src/shared/hooks/useIsMobile';
 
-export const BACKGROUND_DEFAULT =
-  'radial-gradient(103.03% 103.03% at 0% 0%, rgba(183, 148, 244, 0.8) 0%, rgba(0, 163, 196, 0.8) 100%), var(--chakra-colors-blue-400)';
+export const BACKGROUND_DEFAULT = 'radial-gradient(402.46% 180.4% at 19.46% -20.31%, #3700FF 0%, #FF8FDA 100%)';
 const TEXT_COLOR_DEFAULT = 'white';
 const BORDER_DEFAULT = 'none';
 
 const HeroBanner = () => {
+  const background = BACKGROUND_DEFAULT;
 
-  const isMobile = useIsMobile();
-
-  const background = {
-    _light:
-      config.slices.home.heroBanner?.background?.[0] ||
-      BACKGROUND_DEFAULT,
-    _dark:
-      config.slices.home.heroBanner?.background?.[1] ||
-      config.slices.home.heroBanner?.background?.[0] ||
-      BACKGROUND_DEFAULT,
-  };
-
-  const textColor = {
-    _light:
-      // light mode
-      config.slices.home.heroBanner?.text_color?.[0] ||
-      TEXT_COLOR_DEFAULT,
-    // dark mode
-    _dark:
-      config.slices.home.heroBanner?.text_color?.[1] ||
-      config.slices.home.heroBanner?.text_color?.[0] ||
-      TEXT_COLOR_DEFAULT,
-  };
+  const textColor = TEXT_COLOR_DEFAULT;
 
   const border = {
     _light:
@@ -96,7 +72,6 @@ const HeroBanner = () => {
           <SearchBar isHeroBanner/>
         </Box>
       </Box>
-      { !isMobile && <AdBanner format="mobile" w="fit-content" flexShrink={ 0 } borderRadius="md" overflow="hidden"/> }
     </Flex>
   );
 };

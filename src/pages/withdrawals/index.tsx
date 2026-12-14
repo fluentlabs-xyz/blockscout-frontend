@@ -11,21 +11,17 @@ import config from 'src/config';
 const rollupFeature = config.features.rollup;
 const beaconChainFeature = config.features.beaconChain;
 
+const rollupLoaders = {
+  optimistic: () => import('src/features/rollup/optimism/pages/withdrawals/OptimisticL2Withdrawals'),
+  arbitrum: () => import('src/features/rollup/arbitrum/pages/withdrawals/ArbitrumL2Withdrawals'),
+  shibarium: () => import('src/features/rollup/shibarium/pages/withdrawals/ShibariumWithdrawals'),
+  scroll: () => import('src/features/rollup/scroll/pages/withdrawals/ScrollL2Withdrawals'),
+  fluent: () => import('src/features/rollup/fluent/pages/FluentL2Withdrawals'),
+};
+
 const Withdrawals = dynamic(() => {
-  if (rollupFeature.isEnabled && rollupFeature.type === 'optimistic') {
-    return import('src/features/rollup/optimism/pages/withdrawals/OptimisticL2Withdrawals');
-  }
-
-  if (rollupFeature.isEnabled && rollupFeature.type === 'arbitrum') {
-    return import('src/features/rollup/arbitrum/pages/withdrawals/ArbitrumL2Withdrawals');
-  }
-
-  if (rollupFeature.isEnabled && rollupFeature.type === 'shibarium') {
-    return import('src/features/rollup/shibarium/pages/withdrawals/ShibariumWithdrawals');
-  }
-
-  if (rollupFeature.isEnabled && rollupFeature.type === 'scroll') {
-    return import('src/features/rollup/scroll/pages/withdrawals/ScrollL2Withdrawals');
+  if (rollupFeature.isEnabled && rollupFeature.type in rollupLoaders) {
+    return rollupLoaders[rollupFeature.type as keyof typeof rollupLoaders]();
   }
 
   if (beaconChainFeature.isEnabled) {

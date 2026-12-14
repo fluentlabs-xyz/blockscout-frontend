@@ -32,6 +32,7 @@ const OG_ROOT_PAGE = {
 const DESCRIPTION_DEFAULT = 'Scan %chain_explorer_title% with Blockscout. Search transactions, verify smart contracts, analyze addresses, and access blockchain data through explorer APIs.';
 
 export const TEMPLATE_MAP: Record<Route['pathname'], RouteTemplateRecord> = {
+  '/runtime-upgrades': { metadata: { title: { 'default': 'Runtime upgrades - %chain_name%' }, description: { 'default': 'Browse Fluent runtime upgrades and deployed bytecode.' } } },
   '/': {
     metadata: {
       title: {

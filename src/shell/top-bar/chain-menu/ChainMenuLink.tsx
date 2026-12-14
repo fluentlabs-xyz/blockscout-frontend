@@ -5,7 +5,7 @@ import React from 'react';
 
 import type { FeaturedNetwork } from './types';
 
-import SpriteIcon from 'src/sprite/SpriteIcon';
+import IconSvg from 'src/sprite/SpriteIcon';
 
 import { useColorModeValue } from 'src/toolkit/chakra/color-mode';
 import { Image } from 'src/toolkit/chakra/image';
@@ -15,19 +15,13 @@ interface Props extends FeaturedNetwork {
   isMobile?: boolean;
 }
 
-const ChainMenuLink = ({ title, icon, isActive: isActiveProp, isMobile, url, invertIconInDarkMode }: Props) => {
+const NetworkMenuLink = ({ title, icon, isActive: isActiveProp, isMobile, url, invertIconInDarkMode }: Props) => {
   const darkModeFilter = { filter: 'brightness(0) invert(1)' };
   const style = useColorModeValue({}, invertIconInDarkMode ? darkModeFilter : {});
 
   const iconEl = icon ? (
     <Image w="20px" h="20px" src={ icon } alt={ `${ title } network icon` } style={ style }/>
-  ) : (
-    <SpriteIcon
-      name="networks/icon-placeholder"
-      boxSize="20px"
-      color={{ base: 'blackAlpha.100', _dark: 'whiteAlpha.300' }}
-    />
-  );
+  ) : null;
 
   const isActive = (() => {
     if (isActiveProp !== undefined) {
@@ -70,7 +64,7 @@ const ChainMenuLink = ({ title, icon, isActive: isActiveProp, isMobile, url, inv
           { title }
         </Text>
         { isActive && (
-          <SpriteIcon
+          <IconSvg
             name="check"
             boxSize="20px"
             marginLeft="auto"
@@ -81,4 +75,4 @@ const ChainMenuLink = ({ title, icon, isActive: isActiveProp, isMobile, url, inv
   );
 };
 
-export default React.memo(ChainMenuLink);
+export default React.memo(NetworkMenuLink);

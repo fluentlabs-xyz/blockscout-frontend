@@ -17,7 +17,7 @@ const navigationPromoBanner = (() => {
 const config = Object.freeze({
   highlightedRoutes,
   otherLinks: parseEnvJson<Array<NavItemExternal>>(getEnvValue('NEXT_PUBLIC_OTHER_LINKS')) || [],
-  layout: (getEnvValue('NEXT_PUBLIC_NAVIGATION_LAYOUT') || 'vertical') as NavigationLayout,
+  layout: (getEnvValue('NEXT_PUBLIC_NAVIGATION_LAYOUT') || 'horizontal') as NavigationLayout,
   promoBanner: navigationPromoBanner,
 });
 

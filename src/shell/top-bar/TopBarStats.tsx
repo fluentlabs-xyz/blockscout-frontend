@@ -88,7 +88,7 @@ const TopBarStats = () => {
           <>
             { data && (
               <Skeleton loading={ isPlaceholderData } whiteSpace="pre-wrap">
-                <chakra.span color="text.secondary">Gas </chakra.span>
+                <chakra.span color="white" mr={ 2 }>Gas </chakra.span>
                 <GasInfoTooltip data={ data } dataUpdatedAt={ dataUpdatedAt } placement={ !data?.coin_price ? 'bottom-start' : undefined }>
                   <Link>
                     <GasPrice data={ gasPrices.average ?? null }/>

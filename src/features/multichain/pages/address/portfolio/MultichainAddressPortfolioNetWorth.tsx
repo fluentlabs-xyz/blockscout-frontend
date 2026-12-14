@@ -4,12 +4,10 @@ import { Text, Flex, HStack, VStack, Separator, Box, chakra } from '@chakra-ui/r
 import { BigNumber } from 'bignumber.js';
 import React from 'react';
 
-import AdBanner from 'src/features/ads/banner/components/AdBanner';
 import AddressMultichainButton from 'src/features/multichain-button/pages/address/AddressMultichainButton';
 
 import config from 'src/config';
 import * as analytics from 'src/shared/analytics';
-import useIsMobile from 'src/shared/hooks/useIsMobile';
 import SimpleValue from 'src/shared/values/entity/SimpleValue';
 import { DEFAULT_ACCURACY_USD } from 'src/shared/values/entity/utils';
 import SpriteIcon from 'src/sprite/SpriteIcon';
@@ -40,8 +38,6 @@ interface Props {
 }
 
 const MultichainAddressPortfolioNetWorth = ({ addressHash, netWorth, isLoading, topTokens }: Props) => {
-  const isMobile = useIsMobile();
-
   const handleMultichainClick = React.useCallback(() => {
     analytics.logEvent(analytics.EventTypes.BUTTON_CLICK, { Content: 'Multichain', Source: 'address' });
   }, []);
@@ -151,7 +147,6 @@ const MultichainAddressPortfolioNetWorth = ({ addressHash, netWorth, isLoading, 
           { topTokensContent }
         </Flex>
       </VStack>
-      { !isMobile && <AdBanner format="mobile" w="fit-content"/> }
     </HStack>
   );
 };

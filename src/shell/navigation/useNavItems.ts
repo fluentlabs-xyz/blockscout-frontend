@@ -12,8 +12,7 @@ import { useRouter } from 'src/shared/router/useRouter';
 
 import { rightLineArrow } from 'src/toolkit/utils/htmlEntities';
 
-const marketplaceFeature = config.features.marketplace;
-const beaconChainFeature = config.features.beaconChain;
+const rollupFeature = config.features.rollup;
 
 interface ReturnType {
   mainNavItems: Array<NavItem | NavGroupItem>;
@@ -28,131 +27,133 @@ export function isInternalItem(item: NavItem): item is NavItemInternal {
   return 'nextRoute' in item;
 }
 
-export default function useNavItems(): ReturnType {
-  const router = useRouter();
-  const pathname = router.pathname;
-  const query = router.query;
-  const tab = query.tab;
+function getBlockchainNavItems(pathname: string, tab: string | Array<string> | undefined) {
+  let blockchainNavItems: Array<NavItem> | Array<Array<NavItem>> = [];
 
-  return React.useMemo(() => {
-    let blockchainNavItems: Array<NavItem> | Array<Array<NavItem>> = [];
+  const topAccounts: NavItem | null = !config.slices.address.hiddenViews?.top_accounts ? {
+    text: 'Top accounts',
+    nextRoute: { pathname: '/accounts' as const },
+    icon: 'top-accounts',
+    isActive: pathname === '/accounts',
+  } : null;
+  const blocks: NavItem | null = {
+    text: 'Blocks',
+    nextRoute: { pathname: '/blocks' as const },
+    icon: 'navigation/block',
+    isActive: pathname === '/blocks' || pathname === '/block/[height_or_hash]' || pathname === '/chain/[chain_slug_or_id]/block/[height_or_hash]',
+  };
+  const txs: NavItem | null = {
+    text: 'Transactions',
+    nextRoute: { pathname: '/txs' as const },
+    icon: 'transactions',
+    isActive:
+      // sorry, but this is how it was designed
+      (pathname === '/txs' && (!config.features.zetachain.isEnabled || !tab || !tab.includes('cctx'))) ||
+      pathname === '/tx/[hash]' ||
+      pathname === '/chain/[chain_slug_or_id]/tx/[hash]',
+  };
+  const cctxs: NavItem | null = config.features.zetachain.isEnabled ? {
+    text: 'Cross-chain transactions',
+    nextRoute: { pathname: '/txs' as const, query: { tab: 'cctx' } },
+    icon: 'interop',
+    isActive: pathname === '/cc/tx/[hash]' || (pathname === '/txs' && tab?.includes('cctx')),
+  } : null;
+  const operations: NavItem | null = config.features.tac.isEnabled ? {
+    text: 'Operations',
+    nextRoute: { pathname: '/operations' as const },
+    icon: 'operation',
+    isActive: pathname === '/operations' || pathname === '/operation/[id]',
+  } : null;
+  const internalTxs: NavItem | null = config.slices.internalTx.isEnabled ? {
+    text: 'Internal transactions',
+    nextRoute: { pathname: '/internal-txs' as const },
+    icon: 'internal_txns',
+    isActive: pathname === '/internal-txs',
+  } : null;
+  const userOps: NavItem | null = config.features.userOps.isEnabled ? {
+    text: 'User operations',
+    nextRoute: { pathname: '/ops' as const },
+    icon: 'navigation/user_op',
+    isActive: pathname === '/ops' || pathname === '/op/[hash]' || pathname === '/chain/[chain_slug_or_id]/op/[hash]',
+  } : null;
 
-    const topAccounts: NavItem | null = !config.slices.address.hiddenViews?.top_accounts ? {
-      text: 'Top accounts',
-      nextRoute: { pathname: '/accounts' as const },
-      icon: 'navigation/top_accounts',
-      isActive: pathname === '/accounts',
-    } : null;
-    const blocks: NavItem | null = {
-      text: 'Blocks',
-      nextRoute: { pathname: '/blocks' as const },
-      icon: 'navigation/block',
-      isActive: pathname === '/blocks' || pathname === '/block/[height_or_hash]' || pathname === '/chain/[chain_slug_or_id]/block/[height_or_hash]',
-    };
-    const txs: NavItem | null = {
-      text: 'Transactions',
-      nextRoute: { pathname: '/txs' as const },
-      icon: 'navigation/transactions',
-      isActive:
-        // sorry, but this is how it was designed
-        (pathname === '/txs' && (!config.features.zetachain.isEnabled || !tab || !tab.includes('cctx'))) ||
-        pathname === '/tx/[hash]' ||
-        pathname === '/chain/[chain_slug_or_id]/tx/[hash]',
-    };
-    const cctxs: NavItem | null = config.features.zetachain.isEnabled ? {
-      text: 'Cross-chain transactions',
-      nextRoute: { pathname: '/txs' as const, query: { tab: 'cctx' } },
-      icon: 'navigation/cross_chain_txs',
-      isActive: pathname === '/cc/tx/[hash]' || (pathname === '/txs' && tab?.includes('cctx')),
-    } : null;
-    const operations: NavItem | null = config.features.tac.isEnabled ? {
-      text: 'Operations',
-      nextRoute: { pathname: '/operations' as const },
-      icon: 'navigation/operation',
-      isActive: pathname === '/operations' || pathname === '/operation/[id]',
-    } : null;
-    const internalTxs: NavItem | null = config.slices.internalTx.isEnabled ? {
-      text: 'Internal transactions',
-      nextRoute: { pathname: '/internal-txs' as const },
-      icon: 'navigation/internal_txns',
-      isActive: pathname === '/internal-txs',
-    } : null;
-    const userOps: NavItem | null = config.features.userOps.isEnabled ? {
-      text: 'User operations',
-      nextRoute: { pathname: '/ops' as const },
-      icon: 'navigation/user_op',
-      isActive: pathname === '/ops' || pathname === '/op/[hash]' || pathname === '/chain/[chain_slug_or_id]/op/[hash]',
-    } : null;
+  const verifiedContracts: NavItem | null =
+   {
+     text: 'Verified contracts',
+     nextRoute: { pathname: '/verified-contracts' as const },
+     icon: 'verified',
+     isActive: pathname === '/verified-contracts',
+   };
+  const runtimeUpgrades: NavItem = {
+    text: 'Runtime upgrades',
+    nextRoute: { pathname: '/runtime-upgrades' as const },
+    icon: 'operation',
+    isActive: pathname === '/runtime-upgrades',
+  };
+  const nameLookup = config.features.nameServices?.isEnabled ? {
+    text: 'Name services lookup',
+    nextRoute: { pathname: '/name-services' as const },
+    icon: 'ENS',
+    isActive:
+      pathname.startsWith('/name-services'),
+  } : null;
+  const validators = config.features.validators.isEnabled ? {
+    text: 'Validators',
+    nextRoute: { pathname: '/validators' as const },
+    icon: 'validator',
+    isActive: pathname === '/validators' || pathname === '/validators/[id]',
+  } : null;
+  const rollupDeposits = {
+    text: `Deposits (${ layerLabels.parent }${ rightLineArrow }${ layerLabels.current })`,
+    nextRoute: { pathname: '/deposits' as const },
+    icon: 'navigation/deposits',
+    isActive: pathname === '/deposits',
+  };
+  const rollupWithdrawals = {
+    text: `Withdrawals (${ layerLabels.current }${ rightLineArrow }${ layerLabels.parent })`,
+    nextRoute: { pathname: '/withdrawals' as const },
+    icon: 'navigation/withdrawals',
+    isActive: pathname === '/withdrawals',
+  };
+  const rollupTxnBatches = {
+    text: 'Txn batches',
+    nextRoute: { pathname: '/batches' as const },
+    icon: 'txn_batches',
+    isActive: pathname === '/batches',
+  };
+  const rollupOutputRoots = {
+    text: 'Output roots',
+    nextRoute: { pathname: '/output-roots' as const },
+    icon: 'output_roots',
+    isActive: pathname === '/output-roots',
+  };
+  const rollupDisputeGames = getFeaturePayload(config.features.rollup)?.faultProofSystemEnabled ? {
+    text: 'Dispute games',
+    nextRoute: { pathname: '/dispute-games' as const },
+    icon: 'games',
+    isActive: pathname === '/dispute-games',
+  } : null;
+  const epochs = config.features.celo.isEnabled ? {
+    text: 'Epochs',
+    nextRoute: { pathname: '/epochs' as const },
+    icon: 'hourglass',
+    isActive: pathname.startsWith('/epochs'),
+  } : null;
 
-    const verifiedContracts: NavItem | null =
-     {
-       text: 'Verified contracts',
-       nextRoute: { pathname: '/verified-contracts' as const },
-       icon: 'navigation/verified_contracts',
-       isActive: pathname === '/verified-contracts',
-     };
-    const nameLookup = config.features.nameServices.isEnabled ? {
-      text: 'Name services lookup',
-      nextRoute: { pathname: '/name-services' as const },
-      icon: 'navigation/name_services',
-      isActive: pathname.startsWith('/name-services'),
-    } : null;
-    const validators = config.features.validators.isEnabled ? {
-      text: 'Validators',
-      nextRoute: { pathname: '/validators' as const },
-      icon: 'navigation/validator',
-      isActive: pathname === '/validators' || pathname === '/validators/[id]',
-    } : null;
-    const rollupDeposits = {
-      text: `Deposits (${ layerLabels.parent }${ rightLineArrow }${ layerLabels.current })`,
-      nextRoute: { pathname: '/deposits' as const },
-      icon: 'navigation/deposits',
-      isActive: pathname === '/deposits',
-    };
-    const rollupWithdrawals = {
-      text: `Withdrawals (${ layerLabels.current }${ rightLineArrow }${ layerLabels.parent })`,
-      nextRoute: { pathname: '/withdrawals' as const },
-      icon: 'navigation/withdrawals',
-      isActive: pathname === '/withdrawals',
-    };
-    const rollupTxnBatches = {
-      text: 'Txn batches',
-      nextRoute: { pathname: '/batches' as const },
-      icon: 'navigation/txn_batches',
-      isActive: pathname === '/batches',
-    };
-    const rollupOutputRoots = {
-      text: 'Output roots',
-      nextRoute: { pathname: '/output-roots' as const },
-      icon: 'navigation/output_roots',
-      isActive: pathname === '/output-roots',
-    };
-    const rollupDisputeGames = getFeaturePayload(config.features.rollup)?.faultProofSystemEnabled ? {
-      text: 'Dispute games',
-      nextRoute: { pathname: '/dispute-games' as const },
-      icon: 'navigation/games',
-      isActive: pathname === '/dispute-games',
-    } : null;
-    const epochs = config.features.celo.isEnabled ? {
-      text: 'Epochs',
-      nextRoute: { pathname: '/epochs' as const },
-      icon: 'navigation/hourglass',
-      isActive: pathname.startsWith('/epochs'),
-    } : null;
+  const rollupFeature = config.features.rollup;
 
-    const rollupFeature = config.features.rollup;
-
+  const buildGroups = () => {
     const rollupInteropMessages = rollupFeature.isEnabled && rollupFeature.interopEnabled ? {
       text: 'Interop messages',
       nextRoute: { pathname: '/interop-messages' as const },
-      icon: 'navigation/cross_chain_txs',
+      icon: 'interop',
       isActive: pathname === '/interop-messages',
     } : null;
 
     if (rollupFeature.isEnabled && (
       rollupFeature.type === 'optimistic' ||
       rollupFeature.type === 'arbitrum' ||
-      rollupFeature.type === 'scroll'
+      rollupFeature.type === 'scroll' || rollupFeature.type === 'fluent'
     )) {
       blockchainNavItems = [
         [
@@ -164,9 +165,7 @@ export default function useNavItems(): ReturnType {
         ].filter(Boolean),
         [
           blocks,
-          epochs,
-          // currently, transaction batches are not implemented for Celo
-          !config.features.celo.isEnabled ? rollupTxnBatches : undefined,
+          rollupTxnBatches,
           rollupDisputeGames,
           rollupFeature.outputRootsEnabled ? rollupOutputRoots : undefined,
         ].filter(Boolean),
@@ -175,8 +174,12 @@ export default function useNavItems(): ReturnType {
           topAccounts,
           validators,
           verifiedContracts,
+        ].filter(Boolean) as Array<NavItem>,
+        [
+          runtimeUpgrades,
+
           nameLookup,
-        ].filter(Boolean),
+        ].filter(Boolean) as Array<NavItem>,
       ];
     } else if (rollupFeature.isEnabled && rollupFeature.type === 'shibarium') {
       blockchainNavItems = [
@@ -191,8 +194,9 @@ export default function useNavItems(): ReturnType {
           userOps,
           topAccounts,
           verifiedContracts,
+          runtimeUpgrades,
           nameLookup,
-        ].filter(Boolean),
+        ].filter(Boolean) as Array<NavItem>,
       ];
     } else if (rollupFeature.isEnabled && rollupFeature.type === 'zkSync') {
       blockchainNavItems = [
@@ -207,8 +211,9 @@ export default function useNavItems(): ReturnType {
           topAccounts,
           validators,
           verifiedContracts,
+          runtimeUpgrades,
           nameLookup,
-        ].filter(Boolean),
+        ].filter(Boolean) as Array<NavItem>,
       ];
     } else {
       blockchainNavItems = [
@@ -222,39 +227,57 @@ export default function useNavItems(): ReturnType {
         topAccounts,
         validators,
         verifiedContracts,
+        runtimeUpgrades,
         nameLookup,
-        beaconChainFeature.isEnabled && !beaconChainFeature.withdrawalsOnly && {
-          text: 'Deposits',
-          nextRoute: { pathname: '/deposits' as const },
-          icon: 'navigation/deposits',
-          isActive: pathname === '/deposits',
-        },
-        config.features.beaconChain.isEnabled && {
-          text: 'Withdrawals',
-          nextRoute: { pathname: '/withdrawals' as const },
-          icon: 'navigation/withdrawals',
-          isActive: pathname === '/withdrawals',
-        },
-      ].filter(Boolean);
+        ...(config.features.beaconChain.isEnabled ? [
+          {
+            text: 'Deposits',
+            nextRoute: { pathname: '/deposits' as const },
+            icon: 'navigation/deposits',
+            isActive: pathname === '/deposits',
+          },
+          {
+            text: 'Withdrawals',
+            nextRoute: { pathname: '/withdrawals' as const },
+            icon: 'navigation/withdrawals',
+            isActive: pathname === '/withdrawals',
+          },
+        ] : []),
+      ].filter(Boolean) as Array<NavItem>;
     }
+
+    return blockchainNavItems;
+  };
+
+  return buildGroups();
+}
+
+export default function useNavItems(): ReturnType {
+  const router = useRouter();
+  const pathname = router.pathname;
+  const query = router.query;
+  const tab = query.tab;
+
+  return React.useMemo(() => {
+    const blockchainNavItems = getBlockchainNavItems(pathname, tab);
 
     const tokensNavItems = [
       {
         text: 'Tokens',
         nextRoute: { pathname: '/tokens' as const },
-        icon: 'navigation/tokens',
+        icon: 'token',
         isActive: pathname === '/tokens' || pathname.startsWith('/token/'),
       },
       {
         text: 'Token transfers',
         nextRoute: { pathname: '/token-transfers' as const },
-        icon: 'navigation/token_transfers',
+        icon: 'token-transfers',
         isActive: pathname === '/token-transfers',
       },
       config.features.dexPools.isEnabled && {
         text: 'DEX tracker',
         nextRoute: { pathname: '/pools' as const },
-        icon: 'navigation/dex_tracker',
+        icon: 'dex-tracker',
         isActive: pathname === '/pools' || pathname.startsWith('/pool/'),
       },
     ].filter(Boolean);
@@ -340,6 +363,7 @@ export default function useNavItems(): ReturnType {
     const otherNavItems: Array<NavItem> | Array<Array<NavItem>> = [
       config.features.multichain.isEnabled ? {
         text: 'Verify contract',
+        // TODO @tom2drum adjust URL to Vera
         url: 'https://vera.blockscout.com',
       } : {
         text: 'Verify contract',
@@ -362,27 +386,27 @@ export default function useNavItems(): ReturnType {
     const mainNavItems: ReturnType['mainNavItems'] = [
       {
         text: 'Blockchain',
-        icon: 'navigation/blockchain',
+        icon: 'globe-b',
         isActive: blockchainNavItems.flat().some(item => isInternalItem(item) && item.isActive),
         subItems: blockchainNavItems,
       },
       {
         text: 'Tokens',
-        icon: 'navigation/tokens',
+        icon: 'token',
         isActive: tokensNavItems.flat().some(item => isInternalItem(item) && item.isActive),
         subItems: tokensNavItems,
       },
-      marketplaceFeature.isEnabled ? {
-        text: marketplaceFeature.titles.menu_item,
+      config.features.marketplace.isEnabled ? {
+        text: 'DApps',
         nextRoute: { pathname: '/apps' as const },
-        icon: 'navigation/apps',
-        isActive: pathname.startsWith('/app') || pathname.startsWith('/essential-dapps'),
+        icon: 'apps',
+        isActive: pathname.startsWith('/app'),
       } : null,
       statsNavItem,
       apiNavItem,
       {
         text: 'Other',
-        icon: 'navigation/other',
+        icon: 'gear',
         isActive: otherNavItems.flat().some(item => isInternalItem(item) && item.isActive),
         subItems: otherNavItems,
       },
@@ -392,31 +416,31 @@ export default function useNavItems(): ReturnType {
       {
         text: 'Watch list',
         nextRoute: { pathname: '/account/watchlist' as const },
-        icon: 'navigation/watchlist',
+        icon: 'watchlist',
         isActive: pathname === '/account/watchlist',
       },
       {
         text: 'Private tags',
         nextRoute: { pathname: '/account/tag-address' as const },
-        icon: 'navigation/private_tags',
+        icon: 'privattags',
         isActive: pathname === '/account/tag-address',
       },
       {
         text: 'API keys',
         nextRoute: { pathname: '/account/api-key' as const },
-        icon: 'navigation/api_keys',
+        icon: 'API',
         isActive: pathname === '/account/api-key',
       },
       {
         text: 'Custom ABI',
         nextRoute: { pathname: '/account/custom-abi' as const },
-        icon: 'navigation/custom_abi',
+        icon: 'ABI',
         isActive: pathname === '/account/custom-abi',
       },
       getFeaturePayload(config.features.account)?.verifiedAddresses?.isEnabled && {
         text: 'Verified addrs',
         nextRoute: { pathname: '/account/verified-addresses' as const },
-        icon: 'navigation/verified_contracts',
+        icon: 'verified',
         isActive: pathname === '/account/verified-addresses',
       },
     ].filter(Boolean);

@@ -3,6 +3,13 @@
 import type { ApiResource } from '../../types';
 import type { paths } from '@blockscout/api-types';
 import type { InteropMessageListResponse } from 'src/features/op-interop/types/api';
+import type {
+  FluentL2BatchesResponse,
+  FluentL2TxnBatch,
+  FluentL2TxnBatchTxs,
+  FluentL2TxnBatchBlocks,
+  FluentL2MessagesResponse,
+} from 'src/features/rollup/fluent/types/fluentL2';
 import type { ShibariumWithdrawalsResponse, ShibariumDepositsResponse } from 'src/features/rollup/shibarium/types/api';
 import type { ZkSyncBatch, ZkSyncBatchesResponse } from 'src/features/rollup/zk-sync/types/api';
 
@@ -207,6 +214,48 @@ export const CORE_API_ROLLUP_RESOURCES = {
     filterFields: [],
     paginated: true,
   },
+
+  // FLUENT
+  fluent_l2_deposits: {
+    path: '/api/v2/fluent/deposits',
+    filterFields: [],
+    paginated: true,
+  },
+  fluent_l2_deposits_count: {
+    path: '/api/v2/fluent/deposits/count',
+  },
+  fluent_l2_withdrawals: {
+    path: '/api/v2/fluent/withdrawals',
+    filterFields: [],
+    paginated: true,
+  },
+  fluent_l2_withdrawals_count: {
+    path: '/api/v2/fluent/withdrawals/count',
+  },
+  fluent_l2_txn_batches: {
+    path: '/api/v2/fluent/batches',
+    filterFields: [],
+    paginated: true,
+  },
+  fluent_l2_txn_batches_count: {
+    path: '/api/v2/fluent/batches/count',
+  },
+  fluent_l2_txn_batch: {
+    path: '/api/v2/fluent/batches/:number',
+    pathParams: [ 'number' as const ],
+  },
+  fluent_l2_txn_batch_txs: {
+    path: '/api/v2/transactions/fluent-batch/:number',
+    pathParams: [ 'number' as const ],
+    filterFields: [],
+    paginated: true,
+  },
+  fluent_l2_txn_batch_blocks: {
+    path: '/api/v2/blocks/fluent-batch/:number',
+    pathParams: [ 'number' as const ],
+    filterFields: [],
+    paginated: true,
+  },
 } satisfies Record<string, ApiResource>;
 
 export type CoreApiRollupResourceName = `core:${ keyof typeof CORE_API_ROLLUP_RESOURCES }`;
@@ -256,6 +305,15 @@ R extends 'core:scroll_l2_deposits' ? paths['/api/v2/scroll/deposits']['get'] :
 R extends 'core:scroll_l2_deposits_count' ? paths['/api/v2/scroll/deposits/count']['get'] :
 R extends 'core:scroll_l2_withdrawals' ? paths['/api/v2/scroll/withdrawals']['get'] :
 R extends 'core:scroll_l2_withdrawals_count' ? paths['/api/v2/scroll/withdrawals/count']['get'] :
+R extends 'core:fluent_l2_txn_batch_txs' ? FluentL2TxnBatchTxs :
+R extends 'core:fluent_l2_txn_batch_blocks' ? FluentL2TxnBatchBlocks :
+R extends 'core:fluent_l2_txn_batches' ? FluentL2BatchesResponse :
+R extends 'core:fluent_l2_txn_batches_count' ? number :
+R extends 'core:fluent_l2_txn_batch' ? FluentL2TxnBatch :
+R extends 'core:fluent_l2_deposits' ? FluentL2MessagesResponse :
+R extends 'core:fluent_l2_deposits_count' ? number :
+R extends 'core:fluent_l2_withdrawals' ? FluentL2MessagesResponse :
+R extends 'core:fluent_l2_withdrawals_count' ? number :
 never;
 /* eslint-enable @stylistic/indent */
 

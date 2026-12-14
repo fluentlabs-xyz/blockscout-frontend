@@ -141,6 +141,10 @@ Primary Blockscout backend that serves the main explorer data (blocks, transacti
 | --- | --- | --- | --- | --- | --- | --- |
 | NEXT_PUBLIC_API_PROTOCOL | `http \| https` | Core API protocol | - | `https` | `http` | v1.0.x+ |
 | NEXT_PUBLIC_API_HOST | `string` | Core API host | Required (except for multichain) | - | `blockscout.com` | v1.0.x+ |
+| NEXT_PUBLIC_EXPLORER_API_HOST | `string` | Fluent explorer host fallback when `NEXT_PUBLIC_API_HOST` is unset. | - | Network preset | `api-testnet.fluentscan.xyz` | fluent-fork |
+| NEXT_PUBLIC_EXPLORER_API_URL | `string` | Fluent explorer URL fallback for Stats and Visualize service configuration. | - | Network preset | `https://api-testnet.fluentscan.xyz` | fluent-fork |
+| NEXT_PUBLIC_API_SPEC_URL | `string` | Legacy API specification URL, accepted for compatibility. | - | - | `https://example.com/api.json` | fluent-fork |
+| NEXT_PUBLIC_VERIFIER_API_HOST | `string` | Fluent verifier and bridge indexer origin; serves `/verifier/v1/batches` and `/indexer/v1/transactions`. | - | Core API endpoint | `https://api.gblend.xyz` | fluent-fork |
 | NEXT_PUBLIC_API_PORT | `number` | Port where API is running on the host | - | - | `3001` | v1.0.x+ |
 | NEXT_PUBLIC_API_BASE_PATH | `string` | Base path for Core API endpoint url | - | - | `/poa/core` | v1.0.x+ |
 | NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL | `ws \| wss` | Core API websocket protocol | - | `wss` | `ws` | v1.0.x+ |
@@ -461,6 +465,7 @@ Also, be aware that if you customize the name of the currency or any of its deno
 | Variable | Type | Description | Compulsoriness | Default value | Example value | Version |
 | --- | --- | --- | --- | --- | --- | --- |
 | NEXT_PUBLIC_NETWORK_NAME | `string` | Displayed name of the network | Required | - | `Gnosis Chain` | v1.0.x+ |
+| NEXT_PUBLIC_CHAIN | `mainnet \| testnet \| devnet` | Selects Fluent network defaults, service endpoints and dark theme. Explicit network and service variables take priority. | - | - | `testnet` | fluent-fork |
 | NEXT_PUBLIC_NETWORK_SHORT_NAME | `string` | Used for SEO attributes (e.g, page description) | - | - | `OoG` | v1.0.x+ |
 | NEXT_PUBLIC_NETWORK_ID | `number` | Chain id, see [https://chainlist.org](https://chainlist.org) for the reference | Required (except for multichain) | - | `99` | v1.0.x+ |
 | NEXT_PUBLIC_NETWORK_RPC_URL | `string \| Array<string>` | Chain public RPC server url, see [https://chainlist.org](https://chainlist.org) for the reference. Can contain a single string value, or an array of urls. | - | - | `https://core.poa.network` | v1.0.x+ |
@@ -1176,7 +1181,7 @@ Enables Blockscout Merits / rewards program. Requires the [Account](#account) an
 
 | Variable | Type | Description | Compulsoriness | Default value | Example value | Version |
 | --- | --- | --- | --- | --- | --- | --- |
-| NEXT_PUBLIC_ROLLUP_TYPE | `'optimistic' \| 'arbitrum' \| 'shibarium' \| 'zkSync' \| 'scroll'` | Rollup chain type | Required | - | `'optimistic'` | v1.24.0+ |
+| NEXT_PUBLIC_ROLLUP_TYPE | `'optimistic' \| 'arbitrum' \| 'shibarium' \| 'zkSync' \| 'scroll' \| 'fluent'` | Rollup chain type | Required | - | `'optimistic'` | v1.24.0+ |
 | NEXT_PUBLIC_ROLLUP_PARENT_CHAIN | `ParentChain`, see details [below](#parent-chain-configuration-properties) | Configuration parameters for the parent chain. | Required | - | `{'baseUrl':'https://explorer.duckchain.io'}` | v1.38.0+ |
 | NEXT_PUBLIC_ROLLUP_L2_WITHDRAWAL_URL | `string` | URL for rollup to parent chain withdrawals (Optimistic stack only) | - | - | `https://app.optimism.io/bridge/withdraw` | v1.24.0+ |
 | NEXT_PUBLIC_ROLLUP_LAYER_NUMBER | `number` | Layer number of the rollup | - | `2` | `3` | v2.7.0+ |

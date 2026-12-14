@@ -3,42 +3,33 @@
 import { Flex, Box, VStack } from '@chakra-ui/react';
 import React from 'react';
 
-import { useAppContext } from 'src/shell/app/context';
+// import type { NavItem } from 'src/shell/navigation/types';
+// import { useAppContext } from 'src/shell/app/context';
+import useNavItems, { isGroupItem } from 'src/shell/navigation/useNavItems';
+import NavLink from 'src/shell/navigation/vertical/NavLink';
+import NavLinkGroup from 'src/shell/navigation/vertical/NavLinkGroup';
 
-import NetworkIcon from 'src/slices/chain/logo/NetworkIcon';
 import NetworkLogo from 'src/slices/chain/logo/NetworkLogo';
-import TestnetBadge from 'src/slices/chain/TestnetBadge';
 
 import useIsAuth from 'src/features/account/hooks/useIsAuth';
 import NavLinkRewards from 'src/features/rewards/components/NavLinkRewards';
 import RollupStageBadge from 'src/features/rollup/common/components/RollupStageBadge';
 
 import * as cookies from 'src/shared/storage/cookies';
-import SpriteIcon from 'src/sprite/SpriteIcon';
+import IconSvg from 'src/sprite/SpriteIcon';
 
-import NavigationPromoBanner from '../promo-banner/NavigationPromoBanner';
-import useNavItems, { isGroupItem } from '../useNavItems';
-import NavLink from './NavLink';
-import NavLinkGroup from './NavLinkGroup';
+// import { useColorModeValue } from 'src/toolkit/chakra/color-mode';
 
 const NavigationDesktop = () => {
-  const appProps = useAppContext();
-  const cookiesString = appProps.cookies;
-
-  const isNavBarCollapsedCookie = cookies.get(cookies.NAMES.NAV_BAR_COLLAPSED, cookiesString);
-  let isNavBarCollapsed;
-  if (isNavBarCollapsedCookie === 'true') {
-    isNavBarCollapsed = true;
-  }
-  if (isNavBarCollapsedCookie === 'false') {
-    isNavBarCollapsed = false;
-  }
-
   const { mainNavItems, accountNavItems } = useNavItems();
+  // const [subLinks, setSubLinks] = useState<NavItem[] | NavItem[][] | null>(null)
+  // const [open, setOpen] = useState(false)
+  // const navBg = useColorModeValue('white', 'grey.10')
+  // const borderColor = useColorModeValue('transparent', 'rgba(255, 255, 255, 0.30)')
 
   const isAuth = useIsAuth();
 
-  const [ isCollapsed, setCollapsedState ] = React.useState<boolean | undefined>(isNavBarCollapsed);
+  const [ isCollapsed, setCollapsedState ] = React.useState<boolean | undefined>();
 
   const handleTogglerClick = React.useCallback(() => {
     setCollapsedState((flag) => !flag);
@@ -53,6 +44,9 @@ const NavigationDesktop = () => {
 
   const isExpanded = isCollapsed === false;
 
+  // const onMouseOver = (subItems: NavItem[] | NavItem[][] | null) => {
+  //   setSubLinks(subItems)
+  // }
   return (
     <Flex
       display={{ base: 'none', lg: 'flex' }}
@@ -65,13 +59,13 @@ const NavigationDesktop = () => {
       px={{ lg: isExpanded ? 6 : 4, xl: isCollapsed ? 4 : 6 }}
       pt={ 12 }
       pb={ 6 }
-      width={{ lg: isExpanded ? '229px' : '92px', xl: isCollapsed ? '92px' : '229px' }}
+      width={{ lg: isExpanded ? '260px' : '92px', xl: isCollapsed ? '92px' : '260px' }}
+      minWidth={{ lg: isExpanded ? '260px' : '92px', xl: isCollapsed ? '92px' : '260px' }}
       onClick={ handleContainerClick }
       transitionProperty="width, padding"
       transitionDuration="normal"
       transitionTimingFunction="ease"
     >
-      <TestnetBadge position="absolute" pl={ 3 } w="49px" top="34px"/>
       <RollupStageBadge position="absolute" ml={{ lg: isExpanded ? 3 : '10px', xl: isCollapsed ? '10px' : 3 }} top="34px"/>
       <Box
         as="header"
@@ -80,19 +74,13 @@ const NavigationDesktop = () => {
         alignItems="center"
         flexDirection="row"
         w="100%"
-        pl={{ lg: isExpanded ? 3 : '15px', xl: isCollapsed ? '15px' : 3 }}
-        pr={{ lg: isExpanded ? 0 : '15px', xl: isCollapsed ? '15px' : 0 }}
+        pl={ isCollapsed ? '18px' : '14px' }
         h={ 10 }
         transitionProperty="padding"
         transitionDuration="normal"
         transitionTimingFunction="ease"
       >
-        <Box display={{ base: 'none', lg: isCollapsed === false ? 'block' : 'none', xl: isCollapsed ? 'none' : 'block' }}>
-          <NetworkLogo/>
-        </Box>
-        <Box display={{ base: 'none', lg: isCollapsed === false ? 'none' : 'block', xl: isCollapsed ? 'block' : 'none' }}>
-          <NetworkIcon/>
-        </Box>
+        <NetworkLogo isCollapsed={ isCollapsed }/>
       </Box>
       <Box as="nav" mt={ 6 } w="100%">
         <VStack as="ul" gap="1" alignItems="flex-start">
@@ -100,7 +88,7 @@ const NavigationDesktop = () => {
             if (isGroupItem(item)) {
               return <NavLinkGroup key={ item.text } item={ item } isCollapsed={ isCollapsed }/>;
             } else {
-              return <NavLink key={ item.text } item={ item } isCollapsed={ isCollapsed }/>;
+              return <NavLink isMainNav key={ item.text } item={ item } isCollapsed={ isCollapsed }/>;
             }
           }) }
         </VStack>
@@ -113,14 +101,13 @@ const NavigationDesktop = () => {
           </VStack>
         </Box>
       ) }
-      <NavigationPromoBanner isCollapsed={ isCollapsed }/>
-      <SpriteIcon
+      <IconSvg
         name="arrows/east-mini"
         width={ 6 }
         height={ 6 }
         _hover={{ color: 'hover' }}
         borderRadius="base"
-        bgColor="bg.primary"
+        bgColor={{ base: 'white', _dark: 'black' }}
         color={{ base: 'blackAlpha.400', _dark: 'whiteAlpha.400' }}
         borderWidth="1px"
         borderColor="border.divider"
@@ -128,7 +115,7 @@ const NavigationDesktop = () => {
         transformOrigin="center"
         position="absolute"
         top="104px"
-        left={{ lg: isExpanded ? '216px' : '80px', xl: isCollapsed ? '80px' : '216px' }}
+        left={{ lg: isExpanded ? '246px' : '80px', xl: isCollapsed ? '80px' : '246px' }}
         cursor="pointer"
         onClick={ handleTogglerClick }
         aria-label="Expand/Collapse menu"

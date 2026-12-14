@@ -58,6 +58,14 @@ interface Props {
 }
 
 const rollupFeature = config.features.rollup;
+const hideRollupBlockReward = rollupFeature.isEnabled && rollupFeature.type !== 'fluent';
+
+type BlockData = NonNullable<BlockQuery['data']>;
+
+interface BlockDataProps {
+  data: BlockData;
+  isPlaceholderData: boolean;
+}
 
 const BlockDetails = ({ query }: Props) => {
   const router = useRouter();
@@ -86,7 +94,7 @@ const BlockDetails = ({ query }: Props) => {
   const validatorTitle = getChainValidatorTitle();
 
   const rewardBreakDown = (() => {
-    if (rollupFeature.isEnabled || totalReward.isEqualTo(ZERO) || txFees.isEqualTo(ZERO) || burntFees.isEqualTo(ZERO)) {
+    if (hideRollupBlockReward || totalReward.isEqualTo(ZERO) || txFees.isEqualTo(ZERO) || burntFees.isEqualTo(ZERO)) {
       return null;
     }
 
@@ -178,57 +186,7 @@ const BlockDetails = ({ query }: Props) => {
         />
       </DetailedInfo.ItemValue>
 
-      { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && typeof data.arbitrum?.l1_block_number === 'number' && (
-        <>
-          <DetailedInfo.ItemLabel
-            hint={ `The most recent ${ layerLabels.parent } block height as of this ${ layerLabels.current } block` }
-            isLoading={ isPlaceholderData }
-          >
-            { layerLabels.parent } block height
-          </DetailedInfo.ItemLabel>
-          <DetailedInfo.ItemValue>
-            <BlockEntityL1 isLoading={ isPlaceholderData } number={ data.arbitrum.l1_block_number }/>
-          </DetailedInfo.ItemValue>
-        </>
-      ) }
-
-      { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && data.arbitrum && !config.slices.block.hiddenFields?.batch && (
-        <>
-          <DetailedInfo.ItemLabel
-            hint="Batch number"
-            isLoading={ isPlaceholderData }
-          >
-            Batch
-          </DetailedInfo.ItemLabel>
-          <DetailedInfo.ItemValue>
-            { data.arbitrum.batch_number ?
-              <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.arbitrum.batch_number }/> :
-              <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
-          </DetailedInfo.ItemValue>
-        </>
-      ) }
-
-      { rollupFeature.isEnabled && rollupFeature.type === 'optimistic' && data.optimism && !config.slices.block.hiddenFields?.batch && (
-        <>
-          <DetailedInfo.ItemLabel
-            hint="Batch number"
-            isLoading={ isPlaceholderData }
-          >
-            Batch
-          </DetailedInfo.ItemLabel>
-          <DetailedInfo.ItemValue columnGap={ 3 }>
-            { data.optimism.number ?
-              <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.optimism.number }/> :
-              <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
-            { data.optimism.batch_data_container && (
-              <OptimisticL2TxnBatchDA
-                container={ data.optimism.batch_data_container }
-                isLoading={ isPlaceholderData }
-              />
-            ) }
-          </DetailedInfo.ItemValue>
-        </>
-      ) }
+      <BlockRollupSummary data={ data } isPlaceholderData={ isPlaceholderData }/>
 
       { typeof data.size === 'number' && (
         <>
@@ -286,50 +244,7 @@ const BlockDetails = ({ query }: Props) => {
         </>
       ) }
 
-      { rollupFeature.isEnabled && rollupFeature.type === 'zkSync' && data.zksync && !config.slices.block.hiddenFields?.batch && (
-        <>
-          <DetailedInfo.ItemLabel
-            hint="Batch number"
-            isLoading={ isPlaceholderData }
-          >
-            Batch
-          </DetailedInfo.ItemLabel>
-          <DetailedInfo.ItemValue>
-            { data.zksync.batch_number ?
-              <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.zksync.batch_number }/> :
-              <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
-          </DetailedInfo.ItemValue>
-        </>
-      ) }
-      { !config.slices.block.hiddenFields?.L1_status && rollupFeature.isEnabled &&
-        ((rollupFeature.type === 'zkSync' && data.zksync) || (rollupFeature.type === 'arbitrum' && data.arbitrum)) &&
-      (
-        <>
-          <DetailedInfo.ItemLabel
-            hint="Status is the short interpretation of the batch lifecycle"
-            isLoading={ isPlaceholderData }
-          >
-            Status
-          </DetailedInfo.ItemLabel>
-          <DetailedInfo.ItemValue>
-            { rollupFeature.type === 'zkSync' && data.zksync && (
-              <VerificationSteps
-                steps={ zkSyncVerificationSteps }
-                currentStep={ formatZkSyncL2TxnBatchStatus(data.zksync.status) }
-                isLoading={ isPlaceholderData }
-              />
-            ) }
-            { rollupFeature.type === 'arbitrum' && data.arbitrum && (
-              <VerificationSteps
-                steps={ arbitrum.verificationSteps }
-                currentStep={ arbitrum.VERIFICATION_STEPS_MAP[data.arbitrum.status] }
-                currentStepPending={ arbitrum.getVerificationStepStatus(data.arbitrum) === 'pending' }
-                isLoading={ isPlaceholderData }
-              />
-            ) }
-          </DetailedInfo.ItemValue>
-        </>
-      ) }
+      <BlockRollupStatus data={ data } isPlaceholderData={ isPlaceholderData }/>
 
       { !config.slices.block.hiddenFields?.miner && (
         <>
@@ -348,43 +263,9 @@ const BlockDetails = ({ query }: Props) => {
         </>
       ) }
 
-      { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' &&
-        (data.arbitrum?.commitment_transaction.hash || data.arbitrum?.confirmation_transaction.hash) &&
-      (
-        <>
-          <DetailedInfo.ItemDivider/>
-          { data.arbitrum?.commitment_transaction.hash && (
-            <>
-              <DetailedInfo.ItemLabel
-                hint={ `${ layerLabels.parent } transaction containing this batch commitment` }
-                isLoading={ isPlaceholderData }
-              >
-                Commitment tx
-              </DetailedInfo.ItemLabel>
-              <DetailedInfo.ItemValue>
-                <TxEntityL1 hash={ data.arbitrum?.commitment_transaction.hash } isLoading={ isPlaceholderData }/>
-                { data.arbitrum?.commitment_transaction.status === 'finalized' && <StatusTag type="ok" text="Finalized" ml={ 2 }/> }
-              </DetailedInfo.ItemValue>
-            </>
-          ) }
-          { data.arbitrum?.confirmation_transaction.hash && (
-            <>
-              <DetailedInfo.ItemLabel
-                hint={ `${ layerLabels.parent } transaction containing confirmation of this batch` }
-                isLoading={ isPlaceholderData }
-              >
-                Confirmation tx
-              </DetailedInfo.ItemLabel>
-              <DetailedInfo.ItemValue>
-                <TxEntityL1 hash={ data.arbitrum?.confirmation_transaction.hash } isLoading={ isPlaceholderData }/>
-                { data.arbitrum?.commitment_transaction.status === 'finalized' && <StatusTag type="ok" text="Finalized" ml={ 2 }/> }
-              </DetailedInfo.ItemValue>
-            </>
-          ) }
-        </>
-      ) }
+      <BlockCommitmentTransactions data={ data } isPlaceholderData={ isPlaceholderData }/>
 
-      { !rollupFeature.isEnabled && !totalReward.isEqualTo(ZERO) && !config.slices.block.hiddenFields?.total_reward && (
+      { !hideRollupBlockReward && !totalReward.isEqualTo(ZERO) && !config.slices.block.hiddenFields?.total_reward && (
         <>
           <DetailedInfo.ItemLabel
             hint={
@@ -547,217 +428,372 @@ const BlockDetails = ({ query }: Props) => {
       ) }
 
       { /* ADDITIONAL INFO */ }
-      <CollapsibleDetails loading={ isPlaceholderData } mt={ 6 } gridColumn={{ base: undefined, lg: '1 / 3' }}>
-        <GridItem colSpan={{ base: undefined, lg: 2 }} mt={{ base: 1, lg: 4 }}/>
-
-        { rollupFeature.isEnabled && rollupFeature.type === 'zkSync' && data.zksync &&
-              <ZkSyncL2TxnBatchHashesInfo data={ data.zksync } isLoading={ isPlaceholderData }/> }
-
-        { !isPlaceholderData && <BlockDetailsBlobInfo data={ data }/> }
-
-        { data.bitcoin_merged_mining_header && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Merged-mining field: Bitcoin header"
-            >
-              Bitcoin merged mining header
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue
-              flexWrap="nowrap"
-              alignSelf="flex-start"
-            >
-              <Box whiteSpace="nowrap" overflow="hidden">
-                <Truncate value={ data.bitcoin_merged_mining_header }/>
-              </Box>
-              <CopyToClipboard text={ data.bitcoin_merged_mining_header }/>
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { data.bitcoin_merged_mining_coinbase_transaction && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Merged-mining field: Coinbase transaction"
-            >
-              Bitcoin merged mining coinbase transaction
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              <RawDataSnippet
-                data={ data.bitcoin_merged_mining_coinbase_transaction }
-                isLoading={ isPlaceholderData }
-                showCopy={ false }
-                textareaMaxHeight="100px"
-              />
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { data.bitcoin_merged_mining_merkle_proof && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Merged-mining field: Merkle proof"
-            >
-              Bitcoin merged mining Merkle proof
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              <RawDataSnippet
-                data={ data.bitcoin_merged_mining_merkle_proof }
-                isLoading={ isPlaceholderData }
-                showCopy={ false }
-                textareaMaxHeight="100px"
-              />
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { data.hash_for_merged_mining && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Merged-mining field: Rootstock block header hash"
-            >
-              Hash for merged mining
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue
-              flexWrap="nowrap"
-              alignSelf="flex-start"
-            >
-              <Box whiteSpace="nowrap" overflow="hidden">
-                <Truncate value={ data.hash_for_merged_mining }/>
-              </Box>
-              <CopyToClipboard text={ data.hash_for_merged_mining }/>
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { data.difficulty && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint={ `Block difficulty for ${ validatorTitle }, used to calibrate block generation time` }
-            >
-              Difficulty
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              <Box overflow="hidden">
-                <Truncate value={ BigNumber(data.difficulty).toFormat() }/>
-              </Box>
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-        { data.total_difficulty && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Total difficulty of the chain until this block"
-            >
-              Total difficulty
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              <Box overflow="hidden">
-                <Truncate value={ BigNumber(data.total_difficulty).toFormat() }/>
-              </Box>
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        <DetailedInfo.ItemDivider/>
-
-        <DetailedInfo.ItemLabel
-          hint="The SHA256 hash of the block"
-        >
-          Hash
-        </DetailedInfo.ItemLabel>
-        <DetailedInfo.ItemValue flexWrap="nowrap">
-          <Box overflow="hidden" >
-            <Truncate value={ data.hash }/>
-          </Box>
-          <CopyToClipboard text={ data.hash }/>
-        </DetailedInfo.ItemValue>
-
-        { data.height > 0 && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="The hash of the block from which this block was generated"
-            >
-              Parent hash
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue flexWrap="nowrap">
-              <Link
-                href={ route({ pathname: '/block/[height_or_hash]', query: { height_or_hash: String(data.height - 1) } }, multichainContext) }
-                overflow="hidden"
-                whiteSpace="nowrap"
-              >
-                <Truncate value={ data.parent_hash }/>
-              </Link>
-              <CopyToClipboard text={ data.parent_hash }/>
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && data.arbitrum && typeof data.arbitrum.send_count === 'number' && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint={ `The cumulative number of ${ layerLabels.current } to ${ layerLabels.parent } transactions as of this block` }
-              isLoading={ isPlaceholderData }
-            >
-              Send count
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              { data.arbitrum.send_count.toLocaleString() }
-            </DetailedInfo.ItemValue>
-
-            <DetailedInfo.ItemLabel
-              hint={ `The root of the Merkle accumulator representing all ${ layerLabels.current } to ${ layerLabels.parent } transactions as of this block` }
-              isLoading={ isPlaceholderData }
-            >
-              Send root
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              { data.arbitrum.send_root }
-            </DetailedInfo.ItemValue>
-
-            { data.arbitrum.delayed_messages !== undefined && (
-              <>
-                <DetailedInfo.ItemLabel
-                  hint={ `The number of delayed ${ layerLabels.parent } to ${ layerLabels.current } messages read as of this block` }
-                  isLoading={ isPlaceholderData }
-                >
-                  Delayed messages
-                </DetailedInfo.ItemLabel>
-                <DetailedInfo.ItemValue>
-                  { data.arbitrum.delayed_messages.toLocaleString() }
-                </DetailedInfo.ItemValue>
-              </>
-            ) }
-          </>
-        ) }
-
-        { !config.slices.block.hiddenFields?.nonce && (
-          <>
-            <DetailedInfo.ItemLabel
-              hint="Block nonce is a value used during mining to demonstrate proof of work for a block"
-            >
-              Nonce
-            </DetailedInfo.ItemLabel>
-            <DetailedInfo.ItemValue>
-              { data.nonce }
-            </DetailedInfo.ItemValue>
-          </>
-        ) }
-
-        { data.zilliqa && (data.zilliqa?.quorum_certificate || data.zilliqa?.aggregate_quorum_certificate) && (
-          <>
-            <DetailedInfo.ItemDivider/>
-            { data.zilliqa?.quorum_certificate && <BlockDetailsZilliqaQuorumCertificate data={ data.zilliqa?.quorum_certificate }/> }
-            { data.zilliqa?.aggregate_quorum_certificate && (
-              <>
-                <GridItem colSpan={{ base: undefined, lg: 2 }} mt={{ base: 1, lg: 2 }}/>
-                <BlockDetailsZilliqaQuorumCertificate data={ data.zilliqa?.aggregate_quorum_certificate }/>
-              </>
-            ) }
-          </>
-        ) }
-      </CollapsibleDetails>
+      <BlockAdditionalInfo data={ data } isPlaceholderData={ isPlaceholderData }/>
 
     </DetailedInfo.Container>
+  );
+};
+
+const BlockRollupSummary = ({ data, isPlaceholderData }: BlockDataProps) => (
+  <>
+    { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && typeof data.arbitrum?.l1_block_number === 'number' && (
+      <>
+        <DetailedInfo.ItemLabel
+          hint={ `The most recent ${ layerLabels.parent } block height as of this ${ layerLabels.current } block` }
+          isLoading={ isPlaceholderData }
+        >
+          { layerLabels.parent } block height
+        </DetailedInfo.ItemLabel>
+        <DetailedInfo.ItemValue>
+          <BlockEntityL1 isLoading={ isPlaceholderData } number={ data.arbitrum.l1_block_number }/>
+        </DetailedInfo.ItemValue>
+      </>
+    ) }
+
+    { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && data.arbitrum && !config.slices.block.hiddenFields?.batch && (
+      <>
+        <DetailedInfo.ItemLabel
+          hint="Batch number"
+          isLoading={ isPlaceholderData }
+        >
+          Batch
+        </DetailedInfo.ItemLabel>
+        <DetailedInfo.ItemValue>
+          { data.arbitrum.batch_number ?
+            <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.arbitrum.batch_number }/> :
+            <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
+        </DetailedInfo.ItemValue>
+      </>
+    ) }
+
+    { rollupFeature.isEnabled && rollupFeature.type === 'optimistic' && data.optimism && !config.slices.block.hiddenFields?.batch && (
+      <>
+        <DetailedInfo.ItemLabel
+          hint="Batch number"
+          isLoading={ isPlaceholderData }
+        >
+          Batch
+        </DetailedInfo.ItemLabel>
+        <DetailedInfo.ItemValue columnGap={ 3 }>
+          { data.optimism.number ?
+            <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.optimism.number }/> :
+            <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
+          { data.optimism.batch_data_container && (
+            <OptimisticL2TxnBatchDA
+              container={ data.optimism.batch_data_container }
+              isLoading={ isPlaceholderData }
+            />
+          ) }
+        </DetailedInfo.ItemValue>
+      </>
+    ) }
+  </>
+);
+
+const BlockRollupStatus = ({ data, isPlaceholderData }: BlockDataProps) => (
+  <>
+    { rollupFeature.isEnabled && rollupFeature.type === 'zkSync' && data.zksync && !config.slices.block.hiddenFields?.batch && (
+      <>
+        <DetailedInfo.ItemLabel
+          hint="Batch number"
+          isLoading={ isPlaceholderData }
+        >
+          Batch
+        </DetailedInfo.ItemLabel>
+        <DetailedInfo.ItemValue>
+          { data.zksync.batch_number ?
+            <BatchEntityL2 isLoading={ isPlaceholderData } number={ data.zksync.batch_number }/> :
+            <Skeleton loading={ isPlaceholderData }>Pending</Skeleton> }
+        </DetailedInfo.ItemValue>
+      </>
+    ) }
+    { !config.slices.block.hiddenFields?.L1_status && rollupFeature.isEnabled &&
+        ((rollupFeature.type === 'zkSync' && data.zksync) || (rollupFeature.type === 'arbitrum' && data.arbitrum)) &&
+      (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Status is the short interpretation of the batch lifecycle"
+            isLoading={ isPlaceholderData }
+          >
+            Status
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            { rollupFeature.type === 'zkSync' && data.zksync && (
+              <VerificationSteps
+                steps={ zkSyncVerificationSteps }
+                currentStep={ formatZkSyncL2TxnBatchStatus(data.zksync.status) }
+                isLoading={ isPlaceholderData }
+              />
+            ) }
+            { rollupFeature.type === 'arbitrum' && data.arbitrum && (
+              <VerificationSteps
+                steps={ arbitrum.verificationSteps }
+                currentStep={ arbitrum.VERIFICATION_STEPS_MAP[data.arbitrum.status] }
+                currentStepPending={ arbitrum.getVerificationStepStatus(data.arbitrum) === 'pending' }
+                isLoading={ isPlaceholderData }
+              />
+            ) }
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+  </>
+);
+
+const BlockCommitmentTransactions = ({ data, isPlaceholderData }: BlockDataProps) => {
+  if (!rollupFeature.isEnabled || rollupFeature.type !== 'arbitrum' ||
+    !(data.arbitrum?.commitment_transaction.hash || data.arbitrum?.confirmation_transaction.hash)) {
+    return null;
+  }
+
+  return (
+    <>
+      <DetailedInfo.ItemDivider/>
+      { data.arbitrum?.commitment_transaction.hash && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint={ `${ layerLabels.parent } transaction containing this batch commitment` }
+            isLoading={ isPlaceholderData }
+          >
+            Commitment tx
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <TxEntityL1 hash={ data.arbitrum?.commitment_transaction.hash } isLoading={ isPlaceholderData }/>
+            { data.arbitrum?.commitment_transaction.status === 'finalized' && <StatusTag type="ok" text="Finalized" ml={ 2 }/> }
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+      { data.arbitrum?.confirmation_transaction.hash && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint={ `${ layerLabels.parent } transaction containing confirmation of this batch` }
+            isLoading={ isPlaceholderData }
+          >
+            Confirmation tx
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <TxEntityL1 hash={ data.arbitrum?.confirmation_transaction.hash } isLoading={ isPlaceholderData }/>
+            { data.arbitrum?.commitment_transaction.status === 'finalized' && <StatusTag type="ok" text="Finalized" ml={ 2 }/> }
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+    </>
+  );
+};
+
+const BlockAdditionalInfo = ({ data, isPlaceholderData }: BlockDataProps) => {
+  const multichainContext = useMultichainContext();
+  const validatorTitle = getChainValidatorTitle();
+
+  return (
+    <CollapsibleDetails loading={ isPlaceholderData } mt={ 6 } gridColumn={{ base: undefined, lg: '1 / 3' }}>
+      <GridItem colSpan={{ base: undefined, lg: 2 }} mt={{ base: 1, lg: 4 }}/>
+
+      { rollupFeature.isEnabled && rollupFeature.type === 'zkSync' && data.zksync &&
+              <ZkSyncL2TxnBatchHashesInfo data={ data.zksync } isLoading={ isPlaceholderData }/> }
+
+      { !isPlaceholderData && <BlockDetailsBlobInfo data={ data }/> }
+
+      { data.bitcoin_merged_mining_header && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Merged-mining field: Bitcoin header"
+          >
+            Bitcoin merged mining header
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue
+            flexWrap="nowrap"
+            alignSelf="flex-start"
+          >
+            <Box whiteSpace="nowrap" overflow="hidden">
+              <Truncate value={ data.bitcoin_merged_mining_header }/>
+            </Box>
+            <CopyToClipboard text={ data.bitcoin_merged_mining_header }/>
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { data.bitcoin_merged_mining_coinbase_transaction && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Merged-mining field: Coinbase transaction"
+          >
+            Bitcoin merged mining coinbase transaction
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <RawDataSnippet
+              data={ data.bitcoin_merged_mining_coinbase_transaction }
+              isLoading={ isPlaceholderData }
+              showCopy={ false }
+              textareaMaxHeight="100px"
+            />
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { data.bitcoin_merged_mining_merkle_proof && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Merged-mining field: Merkle proof"
+          >
+            Bitcoin merged mining Merkle proof
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <RawDataSnippet
+              data={ data.bitcoin_merged_mining_merkle_proof }
+              isLoading={ isPlaceholderData }
+              showCopy={ false }
+              textareaMaxHeight="100px"
+            />
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { data.hash_for_merged_mining && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Merged-mining field: Rootstock block header hash"
+          >
+            Hash for merged mining
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue
+            flexWrap="nowrap"
+            alignSelf="flex-start"
+          >
+            <Box whiteSpace="nowrap" overflow="hidden">
+              <Truncate value={ data.hash_for_merged_mining }/>
+            </Box>
+            <CopyToClipboard text={ data.hash_for_merged_mining }/>
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { data.difficulty && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint={ `Block difficulty for ${ validatorTitle }, used to calibrate block generation time` }
+          >
+            Difficulty
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <Box overflow="hidden">
+              <Truncate value={ BigNumber(data.difficulty).toFormat() }/>
+            </Box>
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+      { data.total_difficulty && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Total difficulty of the chain until this block"
+          >
+            Total difficulty
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            <Box overflow="hidden">
+              <Truncate value={ BigNumber(data.total_difficulty).toFormat() }/>
+            </Box>
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      <DetailedInfo.ItemDivider/>
+
+      <DetailedInfo.ItemLabel
+        hint="The SHA256 hash of the block"
+      >
+        Hash
+      </DetailedInfo.ItemLabel>
+      <DetailedInfo.ItemValue flexWrap="nowrap">
+        <Box overflow="hidden" >
+          <Truncate value={ data.hash }/>
+        </Box>
+        <CopyToClipboard text={ data.hash }/>
+      </DetailedInfo.ItemValue>
+
+      { data.height > 0 && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="The hash of the block from which this block was generated"
+          >
+            Parent hash
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue flexWrap="nowrap">
+            <Link
+              href={ route({ pathname: '/block/[height_or_hash]', query: { height_or_hash: String(data.height - 1) } }, multichainContext) }
+              overflow="hidden"
+              whiteSpace="nowrap"
+            >
+              <Truncate value={ data.parent_hash }/>
+            </Link>
+            <CopyToClipboard text={ data.parent_hash }/>
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { rollupFeature.isEnabled && rollupFeature.type === 'arbitrum' && data.arbitrum && typeof data.arbitrum.send_count === 'number' && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint={ `The cumulative number of ${ layerLabels.current } to ${ layerLabels.parent } transactions as of this block` }
+            isLoading={ isPlaceholderData }
+          >
+            Send count
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            { data.arbitrum.send_count.toLocaleString() }
+          </DetailedInfo.ItemValue>
+
+          <DetailedInfo.ItemLabel
+            hint={ `The root of the Merkle accumulator representing all ${ layerLabels.current } to ${ layerLabels.parent } transactions as of this block` }
+            isLoading={ isPlaceholderData }
+          >
+            Send root
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            { data.arbitrum.send_root }
+          </DetailedInfo.ItemValue>
+
+          { data.arbitrum.delayed_messages !== undefined && (
+            <>
+              <DetailedInfo.ItemLabel
+                hint={ `The number of delayed ${ layerLabels.parent } to ${ layerLabels.current } messages read as of this block` }
+                isLoading={ isPlaceholderData }
+              >
+                Delayed messages
+              </DetailedInfo.ItemLabel>
+              <DetailedInfo.ItemValue>
+                { data.arbitrum.delayed_messages.toLocaleString() }
+              </DetailedInfo.ItemValue>
+            </>
+          ) }
+        </>
+      ) }
+
+      { !config.slices.block.hiddenFields?.nonce && (
+        <>
+          <DetailedInfo.ItemLabel
+            hint="Block nonce is a value used during mining to demonstrate proof of work for a block"
+          >
+            Nonce
+          </DetailedInfo.ItemLabel>
+          <DetailedInfo.ItemValue>
+            { data.nonce }
+          </DetailedInfo.ItemValue>
+        </>
+      ) }
+
+      { data.zilliqa && (data.zilliqa?.quorum_certificate || data.zilliqa?.aggregate_quorum_certificate) && (
+        <>
+          <DetailedInfo.ItemDivider/>
+          { data.zilliqa?.quorum_certificate && <BlockDetailsZilliqaQuorumCertificate data={ data.zilliqa?.quorum_certificate }/> }
+          { data.zilliqa?.aggregate_quorum_certificate && (
+            <>
+              <GridItem colSpan={{ base: undefined, lg: 2 }} mt={{ base: 1, lg: 2 }}/>
+              <BlockDetailsZilliqaQuorumCertificate data={ data.zilliqa?.aggregate_quorum_certificate }/>
+            </>
+          ) }
+        </>
+      ) }
+    </CollapsibleDetails>
   );
 };
 

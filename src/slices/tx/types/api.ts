@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
-import type { operations } from '@blockscout/api-types';
+import type { operations, schemas } from '@blockscout/api-types';
 import type { ExcludeUndefined } from 'src/shared/types/utils';
 
 export interface TransactionsSorting {
@@ -25,3 +25,13 @@ export interface TxOgDescriptionParams {
   tx_action: string;
   tx_timestamp: string;
 }
+
+export type FluentTransactionData = NonNullable<schemas['Transaction']['scroll']>;
+
+export type Transaction = schemas['Transaction'] & {
+  fluent?: FluentTransactionData;
+};
+
+export type TransactionResponse = schemas['TransactionResponse'] & {
+  fluent?: FluentTransactionData;
+};

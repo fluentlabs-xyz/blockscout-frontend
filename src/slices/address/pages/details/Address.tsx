@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
+// SPDX-License-Identifier: LicenseRef-Blockscout
+
+// SPDX-License-Identifier: LicenseRef-Blockscout
+
 import { Box, Flex, HStack } from '@chakra-ui/react';
 import React from 'react';
 
@@ -31,6 +35,7 @@ import { ADDRESS_TABS_COUNTERS } from 'src/slices/address/stubs/address';
 import getCheckedSummedAddress from 'src/slices/address/utils/get-checked-summed-address';
 import getChainValidationActionText from 'src/slices/chain/verification-type/utils/get-chain-validation-action-text';
 import Contract from 'src/slices/contract/pages/details/Contract';
+import { getFluentContractTags } from 'src/slices/contract/utils/fluent-contract-tags';
 import { CONTRACT_TAB_IDS } from 'src/slices/contract/utils/tabs';
 
 import AddressFavoriteButton from 'src/features/account/pages/address/AddressFavoriteButton';
@@ -61,6 +66,7 @@ import TokenAddToWallet from 'src/features/web3-wallet/components/TokenAddToWall
 import useFetchXStarScore from 'src/features/x-star-score/hooks/useFetchXStarScore';
 
 import config from 'src/config';
+import formatPublicTags from 'src/shared/entities/formatPublicTags';
 import getQueryParamString from 'src/shared/router/get-query-param-string';
 import useEtherscanRedirects from 'src/shared/router/useEtherscanRedirects';
 import { useRouter } from 'src/shared/router/useRouter';
@@ -91,6 +97,13 @@ const AddressPageContent = () => {
 
   const areQueriesEnabled = !checkDomainName && !checkAddressFormat;
   const addressQuery = useAddressQuery({ hash, isEnabled: areQueriesEnabled });
+
+  const contractQuery = useApiQuery('core:contract', {
+    pathParams: { hash: addressQuery.data?.hash },
+    queryOptions: {
+      enabled: Boolean(addressQuery.data?.is_contract),
+    },
+  });
 
   const addressTabsCountersQuery = useApiQuery('core:address_tabs_counters', {
     pathParams: { hash },
@@ -313,20 +326,43 @@ const AddressPageContent = () => {
 
   const usernameApiTag = userPropfileApiQuery.data?.user_profile?.username;
 
+  const getProfileTag = React.useCallback((): MetadataTag | undefined => (addressProfileAPIFeature.isEnabled && usernameApiTag ? {
+    slug: 'username_api',
+    name: usernameApiTag,
+    tagType: 'custom' as const,
+    ordinal: 11,
+    meta: {
+      tagIcon: addressProfileAPIFeature.tagIcon,
+      bgColor: addressProfileAPIFeature.tagBgColor,
+      textColor: addressProfileAPIFeature.tagTextColor,
+      tagUrl: addressProfileAPIFeature.tagLinkTemplate ? addressProfileAPIFeature.tagLinkTemplate.replace('{username}', usernameApiTag) : undefined,
+    },
+  } : undefined), [ usernameApiTag ]);
+
+  const getXStarTag = React.useCallback((): MetadataTag | undefined => (
+    !addressQuery.data?.is_contract && xScoreFeature.isEnabled && xStarQuery.data?.data.level ?
+      {
+        slug: 'xstar',
+        name: `XHS ${ xStarQuery.data.data.level } level`,
+        tagType: 'custom' as const,
+        ordinal: 12,
+        meta: {
+          tooltipTitle: 'XStar humanity levels',
+          tooltipDescription:
+              'XStar looks for off-chain information about an address and interpret it as a XHS score. Different score means different humanity levels.',
+          tooltipUrl: xScoreFeature.url,
+        },
+      } :
+      undefined), [ addressQuery.data?.is_contract, xStarQuery.data?.data.level ]);
+
   const tags: Array<MetadataTag> = React.useMemo(() => {
     return [
-      ...(addressQuery.data?.public_tags?.map((tag) => {
+      ...formatPublicTags(addressQuery.data?.public_tags, (tag) => {
         const isFhe = tag.label.toLowerCase() === 'fhe' || tag.display_name.toLowerCase() === 'fhe';
-        return {
-          slug: tag.label,
-          name: tag.display_name,
-          tagType: 'custom' as const,
-          ordinal: -1,
-          meta: isFhe ? {
-            tooltipDescription: FHE_TOOLTIP_DESCRIPTION,
-          } : undefined,
-        };
-      }) || []),
+        return isFhe ? {
+          tooltipDescription: FHE_TOOLTIP_DESCRIPTION,
+        } : undefined;
+      }),
       addressQuery.data?.celo?.account ? {
         slug: 'celo-account',
         name: 'Celo account',
@@ -349,37 +385,14 @@ const AddressPageContent = () => {
         undefined,
       addressQuery.data?.token ? { slug: 'token', name: 'Token', tagType: 'custom' as const, ordinal: PREDEFINED_TAG_PRIORITY } : undefined,
       isSafeAddress ? { slug: 'safe', name: 'Multisig: Safe', tagType: 'custom' as const, ordinal: -10 } : undefined,
-      addressProfileAPIFeature.isEnabled && usernameApiTag ? {
-        slug: 'username_api',
-        name: usernameApiTag,
-        tagType: 'custom' as const,
-        ordinal: 11,
-        meta: {
-          tagIcon: addressProfileAPIFeature.tagIcon,
-          bgColor: addressProfileAPIFeature.tagBgColor,
-          textColor: addressProfileAPIFeature.tagTextColor,
-          tagUrl: addressProfileAPIFeature.tagLinkTemplate ? addressProfileAPIFeature.tagLinkTemplate.replace('{username}', usernameApiTag) : undefined,
-        },
-      } : undefined,
+      getProfileTag(),
       config.features.userOps.isEnabled && userOpsAccountQuery.data ?
         { slug: 'user_ops_acc', name: 'Smart contract wallet', tagType: 'custom' as const, ordinal: PREDEFINED_TAG_PRIORITY } :
         undefined,
       ...formatAccountTags(addressQuery.data),
       ...(addressMetadataQuery.data?.addresses?.[hash.toLowerCase()]?.tags.filter(tag => tag.tagType !== 'note') || []),
-      !addressQuery.data?.is_contract && xScoreFeature.isEnabled && xStarQuery.data?.data.level ?
-        {
-          slug: 'xstar',
-          name: `XHS ${ xStarQuery.data.data.level } level`,
-          tagType: 'custom' as const,
-          ordinal: 12,
-          meta: {
-            tooltipTitle: 'XStar humanity levels',
-            tooltipDescription:
-              'XStar looks for off-chain information about an address and interpret it as a XHS score. Different score means different humanity levels.',
-            tooltipUrl: xScoreFeature.url,
-          },
-        } :
-        undefined,
+      getXStarTag(),
+      ...getFluentContractTags(contractQuery.data?.deployed_bytecode),
     ].filter(Boolean).sort(sortMetadataTags);
   }, [
     addressMetadataQuery.data,
@@ -387,11 +400,12 @@ const AddressPageContent = () => {
     hash,
     isSafeAddress,
     userOpsAccountQuery.data,
-    usernameApiTag,
-    xStarQuery.data?.data,
+    getProfileTag,
+    getXStarTag,
+    contractQuery.data,
   ]);
 
-  const titleContentAfter = (
+  const renderTitleContentAfter = () => (
     <MetadataTags
       tags={ tags }
       addressHash={ addressQuery.data?.hash }
@@ -422,7 +436,7 @@ const AddressPageContent = () => {
     };
   }, [ addressMainDomain?.protocol_dapp_url, addressMainDomain?.protocol_dapp_logo ]);
 
-  const titleSecondRow = (
+  const renderTitleSecondRow = () => (
     <Flex alignItems="center" w="100%" columnGap={ 2 } rowGap={ 2 } flexWrap={{ base: 'wrap', lg: 'nowrap' }}>
       { addressQuery.data?.ens_domain_name && (
         <EnsEntity
@@ -471,8 +485,8 @@ const AddressPageContent = () => {
       <TextAd mb={ 6 }/>
       <PageTitle
         title={ `${ addressQuery.data?.is_contract && addressQuery.data?.proxy_type !== 'eip7702' ? 'Contract' : 'Address' } details` }
-        contentAfter={ titleContentAfter }
-        secondRow={ titleSecondRow }
+        contentAfter={ renderTitleContentAfter() }
+        secondRow={ renderTitleSecondRow() }
         isLoading={ isLoading }
       />
       <AddressAlerts

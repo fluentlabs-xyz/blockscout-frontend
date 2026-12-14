@@ -16,6 +16,7 @@ import type {
 } from 'src/features/chain-variants/stability/types/api';
 import type { Blob } from 'src/features/data-availability/types/api';
 import type { HotContractsFilters, HotContractsSorting } from 'src/features/hot-contracts/types/api';
+import type { RuntimeUpgradeDetailsResponse, RuntimeUpgradesResponse } from 'src/features/runtime-upgrades/types/api';
 import type { TxInterpretationResponse } from 'src/features/tx-interpretation/common/types/api';
 import type { NovesAccountHistoryResponse, NovesDescribeTxsResponse, NovesResponseData } from 'src/features/tx-interpretation/noves/types/api';
 import type { UserOpsFilters } from 'src/features/user-ops/types/api';
@@ -234,6 +235,15 @@ export const CORE_API_MISC_RESOURCES = {
     pathParams: [ 'id' as const ],
   },
 
+  // RUNTIME UPGRADES
+  runtime_upgrades: {
+    path: '/api/v2/fluent/runtime-upgrades',
+  },
+  runtime_upgrade: {
+    path: '/api/v2/fluent/runtime-upgrades/:genesis_hash',
+    pathParams: [ 'genesis_hash' as const ],
+  },
+
   // CONFIGS
   config_backend: {
     path: '/api/v2/config/backend',
@@ -306,6 +316,8 @@ R extends 'core:deposits' ? paths['/api/v2/beacon/deposits']['get'] :
 R extends 'core:deposits_counters' ? paths['/api/v2/beacon/deposits/count']['get'] :
 R extends 'core:advanced_filter' ? paths['/api/v2/advanced-filters']['get'] :
 R extends 'core:advanced_filter_methods' ? paths['/api/v2/advanced-filters/methods']['get'] :
+R extends 'core:runtime_upgrades' ? RuntimeUpgradesResponse :
+R extends 'core:runtime_upgrade' ? RuntimeUpgradeDetailsResponse :
 R extends 'core:csv_exports_item' ? paths['/api/v2/csv-exports/{uuid_param}']['get'] :
 never;
 /* eslint-enable @stylistic/indent */

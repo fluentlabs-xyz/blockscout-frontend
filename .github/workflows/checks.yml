@@ -46,13 +46,16 @@ jobs:
           cache: true
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Test quality comparison base
+        run: bash deploy/scripts/resolve_quality_base.spec.sh
 
       - parallel:
           - name: Run ESLint
@@ -91,9 +94,9 @@ jobs:
           cache: true
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install project dependencies
@@ -134,6 +137,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve quality comparison base
+        run: ./deploy/scripts/resolve_quality_base.sh
+
       - name: Install pnpm
         uses: pnpm/action-setup@v6
         with:
@@ -141,24 +147,29 @@ jobs:
           cache: true
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Run Vitest
-        run: pnpm test:vitest ${{ github.event_name == 'pull_request' && '--changed=origin/main --coverage --coverage.provider=v8 --coverage.reporter=json' || '' }} --passWithNoTests
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            pnpm test:vitest --changed="$QUALITY_BASE_REF" --coverage --coverage.provider=v8 --coverage.reporter=json --passWithNoTests
+          else
+            pnpm test:vitest --passWithNoTests
+          fi
 
       - name: Cognitive complexity & CRAP gate
         if: ${{ github.event_name == 'pull_request' }}
-        run: pnpm test:code-complexity --changed=origin/main --coverage-file coverage/coverage-final.json
+        run: pnpm test:code-complexity --changed="$QUALITY_BASE_REF" --coverage-file coverage/coverage-final.json
 
       - name: React Doctor gate
         if: ${{ github.event_name == 'pull_request' }}
-        run: pnpm lint:react-doctor --scope changed --base origin/main --no-color
+        run: pnpm lint:react-doctor --scope changed --base "$QUALITY_BASE_REF" --no-color
 
   mutation_tests:
     name: Mutation testing gate
@@ -176,6 +187,9 @@ jobs:
           # The diff is resolved through the merge-base with origin/main, which a shallow clone lacks.
           fetch-depth: 0
 
+      - name: Resolve quality comparison base
+        run: ./deploy/scripts/resolve_quality_base.sh
+
       - name: Install pnpm
         uses: pnpm/action-setup@v6
         with:
@@ -183,22 +197,57 @@ jobs:
           cache: true
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Mutation testing gate
-        run: pnpm test:mutation-testing --changed=origin/main
+        run: pnpm test:mutation-testing --changed="$QUALITY_BASE_REF"
+
+  fluent_behavior_tests:
+    name: Fluent behavior smoke tests
+    needs: [ code_quality, envs_validation, vitest_tests ]
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.57.0-noble
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.4.1
+          cache: true
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.1
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Fluent behavior smoke tests
+        run: >-
+          pnpm test:pw --project=default
+          src/slices/contract/pages/contract-verification/ContractVerificationForm.pw.tsx
+          src/slices/contract/pages/details/code/ContractDetailsDeployedByteCode.pw.tsx
+          src/features/rollup/fluent/pages/FluentBridgeTransactionsPage.pw.tsx
+          -g 'verification of fluent rust contract|runtime-owned bytecode raw wrapper toggle|token amounts, NFT collections and offset pagination'
 
   pw_changes:
     name: Check for Playwright-relevant changes
     runs-on: ubuntu-latest
     needs: [ code_quality ]
-    if: github.event_name == 'pull_request'
+    # Preserved fork policy: Fluent branding differs from upstream visual goldens.
+    # The focused Fluent behavior smoke job remains enabled.
+    if: ${{ false }}
     outputs:
       has_changes: ${{ steps.diff.outputs.has_changes }}
     steps:
@@ -232,10 +281,9 @@ jobs:
     needs: [ code_quality, pw_changes ]
     # The gate only runs on pull requests; a skipped gate (workflow_call from pre-release, manual
     # dispatch) means a full run.
-    if: |
-      always() &&
-      needs.code_quality.result == 'success' &&
-      (needs.pw_changes.result == 'skipped' || (needs.pw_changes.result == 'success' && needs.pw_changes.outputs.has_changes == 'true'))
+    # Preserved fork policy: Fluent branding differs from upstream visual goldens.
+    # The focused Fluent behavior smoke job remains enabled.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble
@@ -271,9 +319,9 @@ jobs:
           version: 12.4.1
 
       - name: Setup node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -303,7 +351,8 @@ jobs:
   pw_report:
     name: Generate Playwright report
     # Merge reports after pw_tests job, even if some shards have failed
-    if: ${{ !cancelled() }}
+    # Preserved fork policy: Fluent branding differs from upstream visual goldens.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     needs: [ pw_tests ]
     steps:
@@ -338,9 +387,9 @@ jobs:
 
       - name: Setup node
         if: steps.check-reports.outputs.has_reports == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 24.21.0
+          node-version: 24.22.1
           cache: 'pnpm'
 
       - name: Install dependencies

@@ -3,28 +3,30 @@
 import { HStack, Box, useBreakpointValue, chakra } from '@chakra-ui/react';
 import React from 'react';
 
-import type { NavItem } from '../types';
+import type { NavItem } from 'src/shell/navigation/types';
+
+import LightningLabel, { LIGHTNING_LABEL_CLASS_NAME } from 'src/shell/navigation/LightningLabel';
+import NavLinkIcon from 'src/shell/navigation/NavLinkIcon';
+import { isInternalItem } from 'src/shell/navigation/useNavItems';
+import useNavLinkStyleProps from 'src/shell/navigation/useNavLinkStyleProps';
+import { checkRouteHighlight } from 'src/shell/navigation/utils';
 
 import useIsMobile from 'src/shared/hooks/useIsMobile';
 import { route } from 'src/shared/router/routes';
 
-import { Link, LinkExternalIcon } from 'src/toolkit/chakra/link';
+import { Link } from 'src/toolkit/chakra/link';
 import { Tooltip } from 'src/toolkit/chakra/tooltip';
-
-import LightningLabel, { LIGHTNING_LABEL_CLASS_NAME } from '../LightningLabel';
-import NavLinkIcon from '../NavLinkIcon';
-import { isInternalItem } from '../useNavItems';
-import useNavLinkStyleProps from '../useNavLinkStyleProps';
-import { checkRouteHighlight } from '../utils';
 
 type Props = {
   item: NavItem;
   onClick?: (e: React.MouseEvent) => void;
   isCollapsed?: boolean;
   isDisabled?: boolean;
+  isMainNav?: boolean;
+  onMouseOver?: () => void;
 };
 
-const NavLink = ({ item, onClick, isCollapsed, isDisabled }: Props) => {
+const NavLink = ({ item, onClick, isCollapsed, isDisabled, isMainNav }: Props) => {
   const isMobile = useIsMobile();
 
   const isInternalLink = isInternalItem(item);
@@ -36,23 +38,15 @@ const NavLink = ({ item, onClick, isCollapsed, isDisabled }: Props) => {
 
   const isHighlighted = checkRouteHighlight(item);
 
-  const content = (
-    <>
-      <span>{ item.text }</span>
-      { !isInternalLink && <LinkExternalIcon _groupHover={{ color: 'icon.secondary' }}/> }
-    </>
-  );
+  const color = isMainNav ? 'pink' : 'red.100';
 
   return (
     <Box as="li" listStyleType="none" w="100%">
       <Link
         href={ isInternalLink ? route(item.nextRoute) : item.url }
         external={ !isInternalLink }
-        noIcon
         { ...styleProps.itemProps }
         w={{ base: '100%', lg: isExpanded ? '100%' : '60px', xl: isCollapsed ? '60px' : '100%' }}
-        minH="48px"
-        fontWeight="500"
         display="flex"
         position="relative"
         px={{ base: 2, lg: isExpanded ? 2 : '15px', xl: isCollapsed ? '15px' : 2 }}
@@ -66,30 +60,28 @@ const NavLink = ({ item, onClick, isCollapsed, isDisabled }: Props) => {
         }}
       >
         <Tooltip
-          content={ content }
+          content={ item.text }
           showArrow={ false }
           disabled={ isMobile || isCollapsed === false || (isCollapsed === undefined && isXLScreen) }
           positioning={{ placement: 'right', offset: { crossAxis: 0, mainAxis: 20 } }}
           variant="popover"
           contentProps={{
-            color: isInternalLink && item.isActive ? 'link.navigation.fg.selected' : 'link.navigation.fg.hover',
-            display: 'inline-flex',
-            alignItems: 'center',
+            color: isInternalLink && item.isActive ? color : 'link.navigation.fg.hover',
           }}
           interactive
         >
-          <HStack gap={ 0 } overflow="hidden">
-            <NavLinkIcon item={ item } mr={ 3 }/>
+          <HStack gap={ 0 } overflow="hidden" color={ isInternalLink && item.isActive ? color : 'inherit' }>
+            <NavLinkIcon item={ item }/>
             <chakra.span
               { ...styleProps.textProps }
-              display={{ base: 'inline-flex', lg: isExpanded ? 'inline-flex' : 'none', xl: isCollapsed ? 'none' : 'inline-flex' }}
-              alignItems="center"
+              ml={ 3 }
+              display={{ base: 'inline', lg: isExpanded ? 'inline' : 'none', xl: isCollapsed ? 'none' : 'inline' }}
             >
-              { content }
+              <span>{ item.text }</span>
             </chakra.span>
             { isHighlighted && (
               <LightningLabel
-                iconColor={ isInternalLink && item.isActive ? 'link.navigation.bg.selected' : 'link.navigation.bg.group' }
+                iconColor={ isInternalLink && item.isActive ? color : 'link.navigation.bg.group' }
                 isCollapsed={ isCollapsed }
               />
             ) }

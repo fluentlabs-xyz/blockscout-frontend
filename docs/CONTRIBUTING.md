@@ -26,10 +26,10 @@ Please note that we accept contributions for newly submitted issues or those lab
     cd <fork_name>
     ```
 
-3. Make sure you're running Node.js 24+ and NPM 10+; if not, upgrade it accordingly, for example using [nvm](https://github.com/nvm-sh/nvm).
+3. Use Node.js 24.22.1 or a newer 24.x release with pnpm 12.4.1. You can install Node.js using [nvm](https://github.com/nvm-sh/nvm).
     ```sh
     node -v
-    npm -v
+    pnpm -v
     ```
 
 4. Install dependencies

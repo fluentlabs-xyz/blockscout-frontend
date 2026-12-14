@@ -110,3 +110,10 @@ license.json
 
 .ai
 /ds-bundle
+/.idea
+.env
+/configs/envs/.env.secrets
+/configs/envs/.samples
+/deploy/tools/feature-reporter/build/
+
+/tools/mutation-testing/dist/

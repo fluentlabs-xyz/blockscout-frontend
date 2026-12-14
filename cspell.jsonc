@@ -47,6 +47,9 @@
     ],
     // words - list of words to be always considered correct
     "words": [
+        "privattags",
+        "rustc",
+        "Ctarget",
         "aatx",
         "abfnrtv",
         "abitype",

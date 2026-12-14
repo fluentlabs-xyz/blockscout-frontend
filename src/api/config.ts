@@ -7,12 +7,12 @@ import type { Apis } from 'src/api/types';
 import { STATS_API_RESOURCES_REFETCH_INTERVAL } from 'src/features/chain-stats/types/config';
 import type { StatsApiResourceNameRefetchInterval } from 'src/features/chain-stats/types/config';
 
-import { getEnvValue, parseEnvJson } from 'src/config/utils/envs';
+import { getApiHost, getEnvValue, getStatsApiHost, getVisualizeApiHost, parseEnvJson } from 'src/config/utils/envs';
 
 import { stripTrailingSlash } from 'src/toolkit/utils/url';
 
 const coreApi = (() => {
-  const apiHost = getEnvValue('NEXT_PUBLIC_API_HOST');
+  const apiHost = getApiHost();
   if (!apiHost) {
     return;
   }
@@ -144,7 +144,7 @@ const multichainStatsApi = (() => {
 })();
 
 const statsApi = (() => {
-  const apiHost = getEnvValue('NEXT_PUBLIC_STATS_API_HOST');
+  const apiHost = getStatsApiHost();
   if (!apiHost) {
     return;
   }
@@ -186,8 +186,19 @@ const userOpsApi = (() => {
   });
 })();
 
+const verifierApi = (() => {
+  const apiHost = getEnvValue('NEXT_PUBLIC_VERIFIER_API_HOST') || coreApi?.endpoint;
+  if (!apiHost) {
+    return;
+  }
+
+  return Object.freeze({
+    endpoint: stripTrailingSlash(apiHost),
+  });
+})();
+
 const visualizeApi = (() => {
-  const apiHost = getEnvValue('NEXT_PUBLIC_VISUALIZE_API_HOST');
+  const apiHost = getVisualizeApiHost();
   if (!apiHost) {
     return;
   }
@@ -241,6 +252,7 @@ const apis: Apis = Object.freeze({
   stats: statsApi,
   tac: tacApi,
   userOps: userOpsApi,
+  verifier: verifierApi,
   visualize: visualizeApi,
   zetachain: zetachainApi,
 });

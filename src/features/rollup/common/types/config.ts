@@ -6,6 +6,7 @@ export const ROLLUP_TYPES = [
   'shibarium',
   'zkSync',
   'scroll',
+  'fluent',
 ] as const;
 
 export type RollupType = (typeof ROLLUP_TYPES)[number];

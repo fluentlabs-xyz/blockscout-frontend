@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
 import { describe, expect, it } from 'vitest';
+import withEnvs from 'vitest/utils/mockEnvs';
 
+import {
+  DEVNET_EXPLORER_API_HOST,
+  TESTNET_EXPLORER_API_HOST,
+  TESTNET_EXPLORER_API_URL,
+} from '../fluent';
 import { buildExternalAssetFilePath, parseEnvHtmlList } from './envs';
 
 describe('parseEnvHtmlList', () => {
@@ -74,5 +80,63 @@ describe('buildExternalAssetFilePath', () => {
 
   it('returns undefined for a value that is neither a URL nor JSON', () => {
     expect(buildExternalAssetFilePath('NEXT_PUBLIC_FEATURED_NETWORKS', 'not a url')).toBeUndefined();
+  });
+});
+
+describe('Fluent service defaults', () => {
+  it('uses Fluent presets when no explicit API host is configured', async() => {
+    await withEnvs([
+      [ 'NEXT_PUBLIC_CHAIN', 'testnet' ],
+      [ 'NEXT_PUBLIC_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_STATS_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_URL', '' ],
+    ], async() => {
+      const { getApiHost, getStatsApiHost } = await import('./envs');
+
+      expect(getApiHost()).toBe(TESTNET_EXPLORER_API_HOST);
+      expect(getStatsApiHost()).toBe(TESTNET_EXPLORER_API_URL);
+    });
+  });
+
+  it('preserves explicit hosts and custom local service routing', async() => {
+    await withEnvs([
+      [ 'NEXT_PUBLIC_CHAIN', 'devnet' ],
+      [ 'NEXT_PUBLIC_API_HOST', 'localhost' ],
+      [ 'NEXT_PUBLIC_STATS_API_HOST', 'http://localhost:8080' ],
+      [ 'NEXT_PUBLIC_VISUALIZE_API_HOST', 'http://localhost:8081' ],
+    ], async() => {
+      const { getApiHost, getStatsApiHost, getVisualizeApiHost } = await import('./envs');
+
+      expect(getApiHost()).toBe('localhost');
+      expect(getStatsApiHost()).toBe('http://localhost:8080');
+      expect(getVisualizeApiHost()).toBe('http://localhost:8081');
+    });
+  });
+
+  it('switches Fluent API defaults with the selected network', async() => {
+    await withEnvs([
+      [ 'NEXT_PUBLIC_CHAIN', 'devnet' ],
+      [ 'NEXT_PUBLIC_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_URL', '' ],
+    ], async() => {
+      const { getApiHost } = await import('./envs');
+
+      expect(getApiHost()).toBe(DEVNET_EXPLORER_API_HOST);
+    });
+  });
+
+  it('keeps optional services disabled when no Fluent preset is selected', async() => {
+    await withEnvs([
+      [ 'NEXT_PUBLIC_CHAIN', '' ],
+      [ 'NEXT_PUBLIC_STATS_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_HOST', '' ],
+      [ 'NEXT_PUBLIC_EXPLORER_API_URL', '' ],
+    ], async() => {
+      const { getStatsApiHost } = await import('./envs');
+
+      expect(getStatsApiHost()).toBeUndefined();
+    });
   });
 });

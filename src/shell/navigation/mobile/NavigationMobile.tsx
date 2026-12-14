@@ -10,7 +10,6 @@ import SpriteIcon from 'src/sprite/SpriteIcon';
 
 import { useColorModeValue } from 'src/toolkit/chakra/color-mode';
 
-import NavigationPromoBanner from '../promo-banner/NavigationPromoBanner';
 import useNavItems, { isGroupItem } from '../useNavItems';
 import NavLink from '../vertical/NavLink';
 import NavLinkGroup from './NavLinkGroup';
@@ -103,7 +102,6 @@ const NavigationMobile = ({ onNavLinkClick, isMarketplaceAppPage }: Props) => {
             </VStack>
           </Box>
         ) }
-        <NavigationPromoBanner isCollapsed={ isCollapsed }/>
       </Box>
       <Box
         key="sub"

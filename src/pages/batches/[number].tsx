@@ -25,6 +25,8 @@ const Batch = dynamic(() => {
       return import('src/features/rollup/zk-sync/pages/batch-details/ZkSyncL2TxnBatch');
     case 'scroll':
       return import('src/features/rollup/scroll/pages/batch-details/ScrollL2TxnBatch');
+    case 'fluent':
+      return import('src/features/rollup/fluent/pages/FluentL2TxnBatch');
   }
   throw new Error('Txn batches feature is not enabled.');
 }, { ssr: false });

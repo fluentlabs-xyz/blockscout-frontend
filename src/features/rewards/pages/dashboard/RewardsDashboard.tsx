@@ -6,12 +6,10 @@ import React, { useEffect, useState } from 'react';
 import PageTitle from 'src/shell/page/title/PageTitle';
 
 import useRedirectForInvalidAuthToken from 'src/features/account/hooks/useRedirectForInvalidAuthToken';
-import AdBanner from 'src/features/ads/banner/components/AdBanner';
 import { useRewardsContext } from 'src/features/rewards/context';
 import useStreakBadges from 'src/features/rewards/hooks/useStreakBadges';
 
 import config from 'src/config';
-import useIsMobile from 'src/shared/hooks/useIsMobile';
 
 import { Alert } from 'src/toolkit/chakra/alert';
 import { Button } from 'src/toolkit/chakra/button';
@@ -32,7 +30,6 @@ const RewardsDashboard = () => {
   const { balancesQuery, isAuth, referralsQuery, rewardsConfigQuery, dailyRewardQuery, isInitialized } = useRewardsContext();
   const { nextAchievementText, isLoading: isBadgesLoading, badgesQuery } = useStreakBadges();
   const streakModal = useDisclosure();
-  const isMobile = useIsMobile();
 
   const [ isError, setIsError ] = useState(false);
 
@@ -67,7 +64,6 @@ const RewardsDashboard = () => {
           ) }
           mb={ 0 }
         />
-        { !isMobile && <AdBanner format="mobile" w="fit-content" flexShrink={ 0 } borderRadius="md" overflow="hidden"/> }
       </Flex>
       <Flex flexDirection="column" alignItems="flex-start" w="full" gap={ 6 }>
         { isError && <Alert status="error">Failed to load some data. Please try again later.</Alert> }

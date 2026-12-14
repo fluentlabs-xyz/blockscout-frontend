@@ -30,7 +30,7 @@ test('base view with responsive summary +@dark-mode +@mobile', async({ render, m
     isAddressMatch: false,
     coinBalanceQuery: {
       isPlaceholderData: false,
-      data: { balance: '12', balanceUsd: '47844', symbol: 'ETH', coinImage: revokeMock.allowances[0].tokenIcon },
+      data: { balance: '12', balanceUsd: '47844', symbol: 'ETH' as const, coinImage: revokeMock.allowances[0].tokenIcon },
     },
     approvalsQuery: { data: approvalsQueryData, isPlaceholderData: false, isError: false } as ReturnType<typeof useApprovalsQuery>,
     approvalsPage: 1,

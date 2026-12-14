@@ -13,6 +13,9 @@ export default v.pipe(
   v.object({
     NEXT_PUBLIC_API_PROTOCOL: v.optional(v.picklist(protocols)),
     NEXT_PUBLIC_API_HOST: envRequiredString(),
+    NEXT_PUBLIC_EXPLORER_API_HOST: v.optional(v.string()),
+    NEXT_PUBLIC_EXPLORER_API_URL: v.optional(envUrl()),
+    NEXT_PUBLIC_VERIFIER_API_HOST: v.optional(envUrl()),
     NEXT_PUBLIC_API_PORT: v.optional(envPositiveInteger()),
     NEXT_PUBLIC_API_BASE_PATH: v.optional(v.string()),
     NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: v.optional(v.picklist([ 'ws', 'wss' ])),

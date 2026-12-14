@@ -67,6 +67,7 @@ export const PAGE_TYPE_DICT: Record<Route['pathname'], string> = {
   '/interop-messages': 'Interop messages',
   '/operations': 'Operations',
   '/operation/[id]': 'Operation details',
+  '/runtime-upgrades': 'Runtime upgrades',
   '/cc/tx/[hash]': 'Cross-chain transaction details',
   '/bridge/[bridgeId]/cross-chain-tx/[id]': 'Cross-chain transaction details',
   '/ictt-users': 'ICTT users',

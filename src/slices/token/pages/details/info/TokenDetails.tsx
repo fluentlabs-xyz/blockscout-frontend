@@ -15,7 +15,6 @@ import Address3rdPartyWidgets from 'src/features/address-3rd-party-widgets/pages
 import { useMultichainContext } from 'src/features/multichain/context';
 
 import * as DetailedInfo from 'src/shared/detailed-info/DetailedInfo';
-import DetailedInfoSponsoredItem from 'src/shared/detailed-info/DetailedInfoSponsoredItem';
 import useIsMounted from 'src/shared/hooks/useIsMounted';
 import { useRouter } from 'src/shared/router/useRouter';
 import AssetValue from 'src/shared/values/entity/AssetValue';
@@ -254,8 +253,6 @@ const TokenDetails = ({ data, counters, isLoading, isLoadingCounters, address3rd
           isLoading={ isLoading }
         />
       ) }
-
-      <DetailedInfoSponsoredItem isLoading={ isLoading }/>
 
       { ((address3rdPartyWidgets ?? []).length > 0) && (
         <>

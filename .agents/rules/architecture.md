@@ -24,7 +24,7 @@ Blockscout frontend — a blockchain explorer UI. Distributed as a Docker image;
 | Schema validation | Valibot |
 | Unit tests | Vitest |
 | Visual tests | Playwright |
-| Package manager | pnpm (Node >=24.21.0) |
+| Package manager | pnpm (Node >=24.22.1 <25) |
 
 ## Directory layout
 

@@ -69,6 +69,12 @@ describe('color themes', () => {
 });
 
 describe('default color theme', () => {
+  it('defaults Fluent instances to the dark theme', async() => {
+    const config = await loadConfig([ [ 'NEXT_PUBLIC_CHAIN', 'testnet' ] ]);
+
+    expect(config.colorTheme.default?.id).toBe('dark');
+  });
+
   it('is the configured default when it is available', async() => {
     const config = await loadConfig([
       [ 'NEXT_PUBLIC_COLOR_THEMES', '["light","dark"]' ],

@@ -100,13 +100,15 @@ const TokenPageContent = () => {
     handler: handleTotalSupplyMessage,
   });
 
+  const contractQuery = useApiQuery('core:contract', { pathParams: { hash: hashString }, queryOptions: { enabled: Boolean(addressQuery.data?.is_contract) } });
+
   const verifiedInfoQuery = useApiQuery('contractInfo:token_verified_info', {
     pathParams: { hash: tokenQuery.data?.address_hash, instanceId: config.apis.contractInfo?.instanceId },
     queryOptions: { enabled: Boolean(tokenQuery.data) && !tokenQuery.isPlaceholderData && config.features.verifiedTokens.isEnabled },
   });
 
   useEffect(() => {
-    // even if config.metadata.seo.enhancedDataEnabled is enabled, we don't fetch contract info for the project description
+    // even if config.metadatadata.seo.enhancedDataEnabled is enabled, we don't fetch contract info for the project description
     // so we need to update the metadata anyway.
     if (tokenQuery.data && !tokenQuery.isPlaceholderData && !verifiedInfoQuery.isPlaceholderData) {
       const apiData = {
@@ -211,6 +213,7 @@ const TokenPageContent = () => {
       <TokenPageTitle
         tokenQuery={ tokenQuery }
         addressQuery={ addressQuery }
+        contractQuery={ contractQuery }
         verifiedInfoQuery={ verifiedInfoQuery }
         hash={ hashString }
       />

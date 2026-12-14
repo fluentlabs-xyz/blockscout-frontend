@@ -9,7 +9,7 @@ import TestnetBadge from 'src/slices/chain/TestnetBadge';
 
 import RollupStageBadge from 'src/features/rollup/common/components/RollupStageBadge';
 
-import SpriteIcon from 'src/sprite/SpriteIcon';
+import IconSvg from 'src/sprite/SpriteIcon';
 
 import { DrawerBody, DrawerContent, DrawerRoot, DrawerTrigger } from 'src/toolkit/chakra/drawer';
 import { IconButton } from 'src/toolkit/chakra/icon-button';
@@ -31,11 +31,11 @@ const Burger = ({ isMarketplaceAppPage }: Props) => {
     >
       <DrawerTrigger>
         <IconButton onClick={ onOpen } p={ 2 } aria-label="Menu button">
-          <SpriteIcon
+          <IconSvg
             name="burger"
             boxSize={ 6 }
             display="block"
-            color={{ _light: 'gray.600', _dark: 'white' }}
+            color={{ _light: 'grey.30', _dark: 'white' }}
           />
         </IconButton>
       </DrawerTrigger>

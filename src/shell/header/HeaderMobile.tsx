@@ -4,20 +4,18 @@ import { Box, Flex } from '@chakra-ui/react';
 import dynamic from 'next/dynamic';
 import React from 'react';
 
-import NetworkIcon from 'src/slices/chain/logo/NetworkIcon';
-import TestnetBadge from 'src/slices/chain/TestnetBadge';
+import Burger from 'src/shell/header/Burger';
+
+import NetworkLogo from 'src/slices/chain/logo/NetworkLogo';
 import SearchBarMobile from 'src/slices/search/components/search-bar/SearchBarMobile';
 
 import UserProfileAuth0 from 'src/features/account/components/user-profile/auth0/UserProfileMobile';
 import UserWalletMobile from 'src/features/account/components/user-profile/wallet/UserWalletMobile';
 import RewardsButton from 'src/features/rewards/components/RewardsButton';
-import RollupStageBadge from 'src/features/rollup/common/components/RollupStageBadge';
 
 import config from 'src/config';
 
 import { useIsSticky } from 'src/toolkit/hooks/useIsSticky';
-
-import Burger from './Burger';
 
 const UserProfileDynamic = dynamic(() => import('src/features/account/components/user-profile/dynamic/UserProfile'), { ssr: false });
 
@@ -42,7 +40,7 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
           return null;
       }
     }
-    if (config.features.connectWallet.isEnabled) {
+    if (config.features.web3Wallet.isEnabled) {
       return <UserWalletMobile/>;
     }
   })();
@@ -50,7 +48,7 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
   return (
     <Box
       ref={ ref }
-      bgColor="bg.primary"
+      bgColor={{ _light: 'white', _dark: 'black' }}
       display={{ base: 'block', lg: 'none' }}
       position="sticky"
       top="-1px"
@@ -63,7 +61,7 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
         as="header"
         paddingX={ 3 }
         paddingY={ 2 }
-        bgColor="bg.primary"
+        bgColor={{ _light: 'white', _dark: 'black' }}
         width="100%"
         alignItems="center"
         transitionProperty="box-shadow"
@@ -71,17 +69,13 @@ const HeaderMobile = ({ hideSearchButton, onGoToSearchResults }: Props) => {
         boxShadow={ isSticky ? 'md' : 'none' }
       >
         <Burger/>
-        <Flex alignItems="center" flexGrow={ 1 } mx={ 2 }>
-          <NetworkIcon/>
-          <TestnetBadge ml={ 2 }/>
-          <RollupStageBadge ml={ 2 }/>
-        </Flex>
+        <NetworkLogo ml={ 2 } mr="auto"/>
         <Flex columnGap={ 2 }>
-          { !hideSearchButton && <SearchBarMobile onGoToSearchResults={ onGoToSearchResults }/> }
           { config.features.rewards.isEnabled && <RewardsButton/> }
           { userProfile }
         </Flex>
       </Flex>
+      { !hideSearchButton && <SearchBarMobile onGoToSearchResults={ onGoToSearchResults }/> }
     </Box>
   );
 };

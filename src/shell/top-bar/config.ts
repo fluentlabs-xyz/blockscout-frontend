@@ -19,7 +19,7 @@ const availableColorThemes = (() => {
 })();
 
 const defaultColorTheme = (() => {
-  const envValue = getEnvValue('NEXT_PUBLIC_COLOR_THEME_DEFAULT') as ColorThemeId | undefined;
+  const envValue = (getEnvValue('NEXT_PUBLIC_COLOR_THEME_DEFAULT') || (getEnvValue('NEXT_PUBLIC_CHAIN') ? 'dark' : undefined)) as ColorThemeId | undefined;
   const theme = availableColorThemes.find((theme) => theme.id === envValue);
 
   if (theme) {

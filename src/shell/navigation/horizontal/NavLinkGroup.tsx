@@ -1,91 +1,103 @@
 // SPDX-License-Identifier: LicenseRef-Blockscout
 
-import { HStack, chakra, Separator } from '@chakra-ui/react';
+/* eslint-disable react/jsx-no-bind */
+import { HStack, chakra } from '@chakra-ui/react';
 import React from 'react';
 
-import type { NavGroupItem } from '../types';
+import type { NavGroupItem } from 'src/shell/navigation/types';
 
-import SpriteIcon from 'src/sprite/SpriteIcon';
+import NavLink from 'src/shell/navigation/horizontal/NavLink';
+import LightningLabel from 'src/shell/navigation/LightningLabel';
+import { checkRouteHighlight } from 'src/shell/navigation/utils';
 
-import { Link } from 'src/toolkit/chakra/link';
-import { Tooltip } from 'src/toolkit/chakra/tooltip';
+import { PopoverBody, PopoverContent, PopoverRoot, PopoverTrigger } from 'src/toolkit/chakra/popover';
 import { useDisclosure } from 'src/toolkit/hooks/useDisclosure';
 
-import LightningLabel from '../LightningLabel';
-import { checkRouteHighlight } from '../utils';
-import NavLink from './NavLink';
 interface Props {
   item: NavGroupItem;
+  onMouseOver?: () => void;
+  hideSublinks?: boolean;
+  onMouseLeave?: () => void;
 }
 
-const NavLinkGroup = ({ item }: Props) => {
-  const { open, onOpenChange } = useDisclosure();
+const NavLinkGroup = ({ item, onMouseOver, hideSublinks }: Props) => {
+  const { open: isOpen, onOpenChange, onOpen, onClose } = useDisclosure();
+  const bgColor = item.isActive ? '' : '';
+  const color = item.isActive ? '' : '';
 
   const isHighlighted = checkRouteHighlight(item.subItems);
   const hasGroups = item.subItems.some((subItem) => Array.isArray(subItem));
-
-  const content = hasGroups ? (
-    <HStack separator={ <Separator/> } alignItems="stretch">
-      { item.subItems.map((subItem, index) => {
-        if (!Array.isArray(subItem)) {
-          return <NavLink key={ subItem.text } item={ subItem } minH="48px"/>;
-        }
-
-        return (
-          <chakra.ul key={ index } display="flex" flexDir="column" rowGap={ 1 }>
-            { subItem.map((navItem) => <NavLink key={ navItem.text } item={ navItem } minH="48px"/>) }
-          </chakra.ul>
-        );
-      }) }
-    </HStack>
-  ) : (
-    <chakra.ul display="flex" flexDir="column" rowGap={ 1 }>
-      { item.subItems.map((subItem) => {
-        if (Array.isArray(subItem)) {
-          return null;
-        }
-        return <NavLink key={ subItem.text } item={ subItem } minH="48px"/>;
-      }) }
-    </chakra.ul>
-  );
+  const onGroupHover = () => {
+    onMouseOver && onMouseOver();
+    !hideSublinks && onOpen();
+  };
 
   return (
-    <Tooltip
-      variant="popover"
-      content={ content }
+    <PopoverRoot
+      open={ isOpen && !hideSublinks }
       onOpenChange={ onOpenChange }
-      lazyMount={ false }
-      positioning={{
-        placement: 'bottom',
-        offset: { mainAxis: 8 },
-      }}
-      interactive
+      positioning={{ placement: 'bottom' }}
     >
-      <Link
-        as="li"
-        listStyleType="none"
-        display="flex"
-        alignItems="center"
-        px={ 2 }
-        py={ 1.5 }
-        textStyle="sm"
-        fontWeight={ 500 }
-        variant="navigation"
-        { ...(item.isActive ? { 'data-selected': true } : {}) }
-        { ...(open ? { 'data-active': true } : {}) }
-        borderRadius="base"
-      >
-        { item.text }
-        { isHighlighted && (
-          <LightningLabel
-            iconColor={ item.isActive ? 'link.navigation.bg.selected' : 'link.navigation.bg.group' }
-            position={{ lg: 'static' }}
-            ml={{ lg: '2px' }}
-          />
-        ) }
-        <SpriteIcon name="arrows/east-mini" boxSize={ 5 } transform="rotate(-90deg)" ml={ 1 }/>
-      </Link>
-    </Tooltip>
+      <PopoverTrigger onMouseOver={ onGroupHover } onMouseLeave={ onClose }>
+        <chakra.li
+          listStyleType="none"
+          display="flex"
+          alignItems="center"
+          px={ 6 }
+          py={ 3 }
+          fontSize="sm"
+          lineHeight={ 1 }
+          fontWeight={ 500 }
+          cursor="pointer"
+          color={ isOpen ? '' : color }
+          _hover={{ color: 'black', bg: 'white' }}
+          bgColor={ bgColor }
+          borderRadius="base"
+        >
+          { item.text }
+          { isHighlighted && <LightningLabel iconColor={ bgColor } position={{ lg: 'static' }} ml={{ lg: '2px' }}/> }
+        </chakra.li>
+      </PopoverTrigger>
+      <PopoverContent w="fit-content">
+        <PopoverBody p={ 4 } bg="">
+          { hasGroups ? (
+            <HStack alignItems="flex-start">
+              { item.subItems.map((subItem, index) => {
+                if (!Array.isArray(subItem)) {
+                  return <NavLink noIcon key={ subItem.text } item={ subItem }/>;
+                }
+
+                return (
+                  <chakra.ul
+                    key={ index }
+                    display="flex"
+                    flexDir="column"
+                    rowGap={ 1 }
+                    _notLast={{
+                      mr: 3,
+                      pr: 3,
+                      borderRightWidth: '1px',
+                      borderColor: 'border.divider',
+                    }}
+                  >
+                    { subItem.map((navItem) => <NavLink noIcon key={ navItem.text } item={ navItem }/>) }
+                  </chakra.ul>
+                );
+              }) }
+            </HStack>
+          ) : (
+            <chakra.ul display="flex" flexDir="column" rowGap={ 1 }>
+              { item.subItems.map((subItem) => {
+                if (Array.isArray(subItem)) {
+                  return null;
+                }
+                return <NavLink noIcon key={ subItem.text } item={ subItem }/>;
+              }) }
+            </chakra.ul>
+          ) }
+        </PopoverBody>
+      </PopoverContent>
+    </PopoverRoot>
   );
 };
 
